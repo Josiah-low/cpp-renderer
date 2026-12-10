@@ -5,5 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(renderer src/main.cpp)
+add_executable(raytracer src/raytracer/main.cpp)
+add_executable(rasterizer src/rasterizer/main.cpp)
+target_include_directories(raytracer PRIVATE src)
+target_include_directories(rasterizer PRIVATE src)
+
 target_compile_options(renderer PRIVATE -Wall -Wextra -Wpedantic)

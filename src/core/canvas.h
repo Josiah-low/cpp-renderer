@@ -30,7 +30,15 @@ struct Canvas {
         bool outOfRange = (col < 0) || (col >= w) || (row < 0) || (row >= h);
         // only place pixel if it's not off screen
         if (!outOfRange) {
-            pixels.at(row).at(col) = color;
+            pixels.at(row * w + col) = color;
         }  
+    }
+
+    void save(const char* path) const {
+        std::ofstream out(path);
+        out << "P3\n" << w << ' ' << h << "\n255\n";
+        for (Color p : pixels) {
+            out <<  p.r << ' ' << p.g << ' ' << p.b << '\n';
+        }
     }
 };
