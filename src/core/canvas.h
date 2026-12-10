@@ -4,6 +4,7 @@
 #include <cmath>
 
 struct Color {
+
     int r;
     int g;
     int b;
@@ -27,19 +28,20 @@ struct Color {
                     std::clamp(this->b - other.b, 0, 255));        
     }
 
-    // multiplies each pair of channels
+    // multiplies channels pairwise
     Color operator*(Color other) {
         return Color(std::clamp(this->r * other.r, 0, 255),
                     std::clamp(this->g * other.g, 0, 255),
                     std::clamp(this->b * other.b, 0, 255));
     }
 
+    // multiply all 3 channels by the same scalar factor
     void scale(float factor) {
         auto scaleChannel = [factor](int channel) {
             float scaled = std::round(factor * channel);
             return static_cast<int>(std::clamp(scaled, 0.0f, 255.0f));
         };
-        
+
         this->r = scaleChannel(this->r);
         this->g = scaleChannel(this->g);
         this->b = scaleChannel(this->b);
@@ -47,6 +49,7 @@ struct Color {
 };
 
 struct Canvas {
+    
     int w;
     int h;
     std::vector<Color> pixels;
@@ -79,4 +82,5 @@ struct Canvas {
             out <<  p.r << ' ' << p.g << ' ' << p.b << '\n';
         }
     }
+
 };
