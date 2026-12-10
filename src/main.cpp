@@ -5,5 +5,5 @@ int main() {
     out << "P3\n256 256\n255\n";
     for (int y = 0; y < 256; ++y)
         for (int x = 0; x < 256; ++x)
-            out << x << ' ' << y << " 128\n";
+            out << x / 2 << ' ' << y / 2 << " 128\n";
 }
