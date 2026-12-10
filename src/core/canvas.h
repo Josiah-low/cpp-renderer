@@ -1,6 +1,7 @@
 #include <fstream>
 #include <vector>
 #include <algorithm> 
+#include <cmath>
 
 struct Color {
     int r;
@@ -12,6 +13,36 @@ struct Color {
         this->r = std::clamp(r, 0, 255);
         this->g = std::clamp(g, 0, 255);
         this->b = std::clamp(b, 0, 255);
+    }
+
+    Color operator+(Color other) {
+        return Color(std::clamp(this->r + other.r, 0, 255),
+                    std::clamp(this->g + other.g, 0, 255),
+                    std::clamp(this->b + other.b, 0, 255));
+    }
+
+    Color operator-(Color other) {
+        return Color(std::clamp(this->r - other.r, 0, 255),
+                    std::clamp(this->g - other.g, 0, 255),
+                    std::clamp(this->b - other.b, 0, 255));        
+    }
+
+    // multiplies each pair of channels
+    Color operator*(Color other) {
+        return Color(std::clamp(this->r * other.r, 0, 255),
+                    std::clamp(this->g * other.g, 0, 255),
+                    std::clamp(this->b * other.b, 0, 255));
+    }
+
+    void scale(float factor) {
+        auto scaleChannel = [factor](int channel) {
+            float scaled = std::round(factor * channel);
+            return static_cast<int>(std::clamp(scaled, 0.0f, 255.0f));
+        };
+        
+        this->r = scaleChannel(this->r);
+        this->g = scaleChannel(this->g);
+        this->b = scaleChannel(this->b);
     }
 };
 
