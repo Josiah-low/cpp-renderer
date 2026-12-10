@@ -5,9 +5,13 @@ struct Color {
     int r;
     int g;
     int b;
-};
 
-Color white = {255, 255, 255};
+    Color(int r, int g, int b) {
+        this->r = r;
+        this->g = g;
+        this->b = b;
+    }
+};
 
 struct Canvas {
     int w;
@@ -18,6 +22,7 @@ struct Canvas {
         this->w = w;
         this->h = h;
         int numPixels = w * h;
+        Color white(255, 255, 255);
         for (int i = 0; i < numPixels; i++) {
             pixels.push_back(white);
         }
