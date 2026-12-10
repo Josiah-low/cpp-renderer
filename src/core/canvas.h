@@ -1,5 +1,6 @@
 #include <fstream>
 #include <vector>
+#include <algorithm> 
 
 struct Color {
     int r;
@@ -7,9 +8,10 @@ struct Color {
     int b;
 
     Color(int r, int g, int b) {
-        this->r = r;
-        this->g = g;
-        this->b = b;
+        // clamp channels below 0 or above 255 
+        this->r = std::clamp(r, 0, 255);
+        this->g = std::clamp(g, 0, 255);
+        this->b = std::clamp(b, 0, 255);
     }
 };
 
