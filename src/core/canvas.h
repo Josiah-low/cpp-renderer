@@ -8,16 +8,27 @@ struct Canvas {
 
   int w;
   int h;
+  int minX, maxX;
+  int minY, maxY;
   std::vector<Color> pixels;
 
   Canvas(int w, int h) {
     this->w = w;
     this->h = h;
+
+    this->minX = -w / 2;
+    this->maxX = (w / 2) - 1;
+    this->minY = -h / 2;
+    this->maxY = (h / 2) - 1;
+
     int numPixels = w * h;
+
     Color white(255, 255, 255);
+
     for (int i = 0; i < numPixels; i++) {
       pixels.push_back(white);
     }
+
   }
 
   void putPixel(int x, int y, const Color color) {
