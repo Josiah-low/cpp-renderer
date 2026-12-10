@@ -1,8 +1,9 @@
 #pragma once
+#include "color.h"
+#include "vec3.h"
 #include <cmath>
 #include <fstream>
 #include <vector>
-#include "color.h"
 
 struct Canvas {
 
@@ -28,7 +29,6 @@ struct Canvas {
     for (int i = 0; i < numPixels; i++) {
       pixels.push_back(white);
     }
-
   }
 
   void putPixel(int x, int y, const Color color) {
@@ -49,4 +49,16 @@ struct Canvas {
       out << p.r << ' ' << p.g << ' ' << p.b << '\n';
     }
   }
+
+  // returns the position vector of the specified canvas pixel in 3D space (on the viewport)
+  Vec3 toViewport(float x, float y) {
+    // viewport parameters defined here, for now it's a 1x1 square that is 1
+    // unit directly in front of the camera
+    float vW = 1.0f;
+    float vH = 1.0f;
+    float d = 1.0f;
+
+    return Vec3(x * (vW / this->w), y * (vH / this->h), d);
+  }
+
 };

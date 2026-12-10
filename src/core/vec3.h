@@ -53,13 +53,9 @@ struct Vec3 {
     this->z = this->z / len;
   }
 
-  Vec3 cross(const Vec3 other) const {
-    float x = this->y * other.z - this->z * other.y;
-    float y = this->z * other.x - this->x * other.z;
-    float z = this->x * other.y - this->y * other.x;
-    return Vec3(x, y, z);
-  }
 };
+
+inline const Vec3 ORIGIN(0.0f, 0.0f, 0.0f); 
 
 inline Vec3 operator+(const Vec3 v1, const Vec3 v2) {
   return Vec3(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
