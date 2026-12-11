@@ -2,34 +2,51 @@
 #include "../core/vec3.h"
 #include <cassert>
 
-enum class LightType { AMBIENT, POINT, DIRECTIONAL };
-
 struct Light {
-
-  LightType type;
-  Vec3 position;
   // use 3 floats to represent r, g, b channels for light color instead of
   // the Color Struct, so that can do light multiplication with a Color without
   // clamping
   Vec3 color;
 
-  // light color channel values are fractions, NOT the 0-255 range
-  Light(LightType type, const Vec3 &position, const Vec3 &color)
-      : type(type), position(position), color(color) {
-    assert(color.x >= 0);
-    assert(color.y >= 0);
-    assert(color.z >= 0);
-  }
+  Light(float r, float g, float b) : color(Vec3(r, g, b)){};
 
-  // light color channel values are fractions, NOT the 0-255 range
-  Light(LightType type, float x, float y, float z, const Vec3 &color)
-      : Light(type, Vec3(x, y, z), color) {}
+  Light(const Vec3 &color) : color(color){};
+};
 
-  // light color channel values are fractions, NOT the 0-255 range
-  Light(LightType type, float x, float y, float z, float r, float g, float b)
-      : Light(type, Vec3(x, y, z), Vec3(r, g, b)) {}
+struct AmbientLight : public Light {
+  AmbientLight(float r, float g, float b) : Light(Vec3(float)){};
 
-  // light color channel values are fractions, NOT the 0-255 range
-  Light(LightType type, const Vec3 &position, int r, int g, int b)
-      : Light(type, position, Vec3(r, g, b)) {}
+  AmbientLight(const Vec3 &color) : Light(color){};
+};
+
+struct PointLight : public Light {
+  Vec3 position;
+
+  PointLight(float r, float g, float b, float x, float y, float z)
+      : Light(Vec3(r, g, b)), position(Vec3(x, y, z)){};
+
+  PointLight(const Vec3 &color, float x, float y, float z)
+      : Light(color), position(Vec3(x, y, z)){};
+
+  PointLight(const Vec3 &color, const Vec3 &position)
+      : Light(color), position(position){};
+
+  PointLight(float r, float g, float b, const Vec3 &position)
+      : Light(Vec3(r, g, b)), position(position){};
+};
+
+struct DirectionalLight : public Light {
+  Vec3 direction;
+
+  DirectionalLight(float r, float g, float b, float x, float y, float z)
+      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)){};
+
+  DirectionalLight(const Vec3 &color, float x, float y, float z)
+      : Light(color), direction(Vec3(x, y, z)){};
+
+  DirectionalLight(const Vec3 &color, const Vec3 &direction)
+      : Light(color), direction(direction){};
+
+  DirectionalLight(float r, float g, float b, const Vec3 &direction)
+      : Light(Vec3(r, g, b)), direction(direction){};
 };
