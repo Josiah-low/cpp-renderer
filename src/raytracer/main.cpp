@@ -1,6 +1,6 @@
 #include "../core/canvas.h"
 #include "../core/color.h"
-#include "../core/sphere.h"
+#include "sphere.h"
 #include "../core/vec3.h"
 #include <cmath>
 #include <cstddef>
