@@ -21,7 +21,8 @@ struct Light {
 
   virtual ~Light() { std::cout << "Light destructor called." << std::endl; };
 
-  virtual Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal) = 0;
+  virtual Vec3 computeLighting(const Vec3 &pointPosition,
+                               const Vec3 &pointNormal) = 0;
 };
 
 struct PointLight : public Light {
@@ -43,15 +44,16 @@ struct PointLight : public Light {
     std::cout << "PointLight destructor called." << std::endl;
   };
 
-  Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal) override {
+  Vec3 computeLighting(const Vec3 &pointPosition,
+                       const Vec3 &pointNormal) override {
     // L
     Vec3 pointToLight = this->position - pointPosition;
     // N•L
-    float scaleFactor = std::max(dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f);  
-    // light color * N•L    
+    float scaleFactor = std::max(
+        dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f);
+    // light color * N•L
     return this->color * scaleFactor;
   };
-
 };
 
 struct DirectionalLight : public Light {
@@ -73,12 +75,13 @@ struct DirectionalLight : public Light {
     std::cout << "DirectionalLight destructor called." << std::endl;
   };
 
-  Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal) override {
+  Vec3 computeLighting(const Vec3 & /*pointPosition*/,
+                       const Vec3 &pointNormal) override {
     // L = this->direction
     // N•L
-    float scaleFactor = std::max(dot(pointNormal.normalized(), this->direction.normalized()), 0.0f);  
-    // light color * N•L    
+    float scaleFactor = std::max(
+        dot(pointNormal.normalized(), this->direction.normalized()), 0.0f);
+    // light color * N•L
     return this->color * scaleFactor;
   };
-  
 };

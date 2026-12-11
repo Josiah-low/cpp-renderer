@@ -1,6 +1,5 @@
 #pragma once
 #include "color.h"
-#include "vec3.h"
 #include <cmath>
 #include <fstream>
 #include <vector>

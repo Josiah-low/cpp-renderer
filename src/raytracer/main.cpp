@@ -2,26 +2,33 @@
 #include "../core/color.h"
 #include "../core/vec3.h"
 #include "camera.h"
-#include "sphere.h"
 #include "light.h"
+#include "sphere.h"
 #include <cmath>
-#include <cstddef>
+#include <memory>
 
-const Color BACKGROUND_COLOR(255, 255, 255); 
+// temporary scene settings
+
+const Color BACKGROUND_COLOR(255, 255, 255);
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 
-Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 255, 40);
-Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 255, 40);
+Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40);
+Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40);
 Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255);
 Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255);
 Sphere spheres[4] = {s1, s2, s3, s4};
 
-Light q1 = Light(LightType::POINT, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-Light q2 = Light(LightType::POINT, -0.5, 0.0f, 4.0f, 1.0f, 0.0f, 1.0f);
-Light lights[2] = {q1, q2};
+// single ambient light defined explicitly here
+const Vec3 ambientLight(0.01f, 0.01f, 0.8f);
+PointLight q1 = PointLight(1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
+PointLight q2 = PointLight(1.0, 0.0f, 1.0f, -5.0f, 0.0f, 4.0f);
+std::vector<std::unique_ptr<Light>> lights;
 
 int main() {
+  lights.push_back(std::make_unique<PointLight>(q1));
+  lights.push_back(std::make_unique<PointLight>(q2));
+
   Camera camera(1.0f, 1.0f, 1.0f);
   Canvas canvas(500, 500);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
@@ -39,7 +46,8 @@ int main() {
  * Solves a quadratic equation in the form of ax^2 + bx + c = 0.
  *
  * Returns pair<float, float> containing the roots. [INF, INF] if no real roots,
- * [root, root] if 1 real root, and [smaller root, larger root]  if 2 real roots.
+ * [root, root] if 1 real root, and [smaller root, larger root]  if 2 real
+ * roots.
  */
 std::pair<float, float> solveQuadratic(float a, float b, float c) {
   assert(a != 0);
@@ -64,8 +72,9 @@ std::pair<float, float> solveQuadratic(float a, float b, float c) {
 
 Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
   float tClosest = INFINITY;
-  Sphere *sphereClosest = NULL;
+  const Sphere *sphereClosest = nullptr;
 
+  // find closest sphere that this ray intersects with the corresponding t value
   for (Sphere &s : spheres) {
 
     float a = dot(D, D);
@@ -86,26 +95,26 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
     }
   }
 
-  // ray hits sphere
-  if (sphereClosest != NULL) {
+  // ray hits sphere, calculate color of point
+  if (sphereClosest != nullptr) {
     // P
     Vec3 pointPosition = O + tClosest * D;
-    // N 
+    // N
     Vec3 pointNormal = pointPosition - sphereClosest->centre;
 
-    Color surfaceColor = sphereClosest->color;
-    Vec3 accumulatedLightColor(0.0f, 0.0f, 0.0f);
+    Color sphereClosestColor = sphereClosest->color;
 
-    for (Light &q : lights) {
-      // L
-      Vec3 pointToLight = q.position - pointPosition;
-      // N•L
-      float scaleFactor = std::max(dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f); 
-      // color = color * light color * N•L
-      accumulatedLightColor = accumulatedLightColor + q.color * scaleFactor;
+    // add ambient light color first
+    Vec3 accumulatedLightColor = ambientLight;
+
+    for (const auto &q : lights) {
+      // accumulate the light colors by adding each light's intensity (light color * N•L)
+      accumulatedLightColor = accumulatedLightColor +
+                              q->computeLighting(pointPosition, pointNormal);
     }
 
-    return accumulatedLightColor * surfaceColor;
+    // multiply accumulated light color with the sphere's color
+    return accumulatedLightColor * sphereClosestColor;
   }
 
   // ray doesn't hit any sphere
