@@ -44,13 +44,11 @@ struct Vec3 {
 
   float length() const;
 
-  void normalize() {
+  Vec3 normalized() const {
     float len = this->length();
     // stops 0 division (cannot normalize 0 vectors)
     assert(len > 0);
-    this->x = this->x / len;
-    this->y = this->y / len;
-    this->z = this->z / len;
+    return Vec3(this->z / len, this->z / len, this->z / len);
   }
 };
 
