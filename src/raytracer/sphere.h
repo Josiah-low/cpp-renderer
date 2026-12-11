@@ -14,18 +14,12 @@ struct Sphere {
         }
 
     Sphere(float x, float y, float z, float radius, const Color& color)
-        : centre(Vec3(x, y, z)), radius(radius), color(color) {
-            assert(radius > 0.0f);
-        }
+        : Sphere(Vec3(x, y, z), radius, color) {}
 
     Sphere(float x, float y, float z, float radius, int r, int g, int b)
-        : centre(Vec3(x, y, z)), radius(radius), color(Color(r, g, b)) {
-            assert(radius > 0.0f);
-        }        
+        : Sphere(Vec3(x, y, z), radius, Color(r, g, b)) {}
 
     Sphere(const Vec3& centre, float radius, int r, int g, int b)
-        : centre(centre), radius(radius), color(Color(r, g, b)) {
-            assert(radius > 0.0f);
-        }        
+        : Sphere(centre, radius, Color(r, g, b)) {}
 
 };
