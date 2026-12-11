@@ -1,5 +1,4 @@
-raytracer
-rasteriser
+rasterizer
 renderer
 build/
 *.ppm
