@@ -48,7 +48,7 @@ struct Vec3 {
     float len = this->length();
     // stops 0 division (cannot normalize 0 vectors)
     assert(len > 0);
-    return Vec3(this->z / len, this->z / len, this->z / len);
+    return Vec3(this->x / len, this->y / len, this->z / len);
   }
 };
 
