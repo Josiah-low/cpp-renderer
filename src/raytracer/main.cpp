@@ -3,8 +3,11 @@
 #include "../core/vec3.h"
 #include "camera.h"
 #include "sphere.h"
+#include "light.h"
 #include <cmath>
 #include <cstddef>
+
+const Color BACKGROUND_COLOR(255, 255, 255); 
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 
@@ -14,7 +17,8 @@ Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 255, 255);
 Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 0, 255);
 Sphere spheres[4] = {s1, s2, s3, s4};
 
-const Color BACKGROUND_COLOR(255, 255, 255); 
+Light q1 = Light(1.0f, 1.0f, 10.0f, 1.0f, 1.0f, 1.0f);
+Light q2 = Light(-2.0f, -1.0f, 5.0f, 0.5f, 0.0f, 0.5f);
 
 int main() {
   Camera camera(1.0f, 1.0f, 1.0f);
