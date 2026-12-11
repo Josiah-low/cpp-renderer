@@ -77,10 +77,12 @@ struct DirectionalLight : public Light {
 
   Vec3 computeLighting(const Vec3 & /*pointPosition*/,
                        const Vec3 &pointNormal) override {
-    // L = this->direction
+    // L = -this->direction
+    Vec3 pointToLight = -this->direction;   
     // N•L
     float scaleFactor = std::max(
-        dot(pointNormal.normalized(), this->direction.normalized()), 0.0f);
+        // ensures that N•L >= 0. Backfaces resolve to N•L = 0, so this light will return 0 vector
+        dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f);
     // light color * N•L
     return this->color * scaleFactor;
   };
