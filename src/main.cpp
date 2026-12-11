@@ -5,23 +5,30 @@
 #include <cmath>
 #include <cstddef>
 
-Color traceRay(const Vec3 v1, const Vec3 v2, float tMin, float tMax);
+Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
+
 Sphere s1 = Sphere(2.0f, 3.0f, 5.0f, 0.5f, 1.0f, 0.0f, 0.0f);
 Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 0.0f, 1.0f, 0.0f);
 Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 0, 1);
 Sphere spheres[3] = {s1, s2, s3};
 
 int main() {
-  // std::ofstream out("out.ppm");
-  // out << "P3\n256 256\n255\n";
+  std::ofstream out("out.ppm");
+  out << "P3\n500 500\n255\n";
   // for (int y = 0; y < 256; ++y)
   //     for (int x = 0; x < 256; ++x)
   //         out << x << ' ' << y << " 128\n";
-  Canvas canvas(2, 2);
-  canvas.putPixel(-1, 0, {255, 0, 0});
-  canvas.putPixel(-1, -1, {0, 255, 0});
-  canvas.putPixel(0, -1, {0, 0, 255});
-  canvas.save("out.ppm");
+  Canvas canvas(500, 500);
+  for (int i = canvas.minY; i <= canvas.maxY; i++) {
+    for (int j = canvas.minX; j <= canvas.maxX; j++) {
+      Color pixelColor = traceRay(ORIGIN, canvas.toViewport(j, i), 0, INFINITY);
+      canvas.putPixel(j, i, pixelColor);
+    }
+  }
+
+  for (Color pixel : canvas.pixels) {
+    out << pixel.r << ' ' << pixel.g << ' ' << pixel.b << std::endl;
+  }
 }
 
 /**
@@ -54,8 +61,7 @@ const std::vector<float> solveQuadratic(float a, float b, float c) {
   return roots;
 }
 
-Color traceRay(const Canvas &canvas, const Vec3 v1, const Vec3 v2, float tMin,
-               float tMax) {
+Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax) {
   float tClosest = INFINITY;
   Sphere *sphereClosest = NULL;
 
@@ -68,10 +74,10 @@ Color traceRay(const Canvas &canvas, const Vec3 v1, const Vec3 v2, float tMin,
     std::vector<float> roots = solveQuadratic(a, b, c);
 
     if (roots.empty()) {
-        // no real roots, skip this sphere
+      // no real roots, skip this sphere
       continue;
     } else {
-        // take the smaller root to compare
+      // take the smaller root to compare
       float root = roots.at(0);
 
       if (root < tClosest) {
