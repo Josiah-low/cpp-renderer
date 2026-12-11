@@ -14,6 +14,8 @@ Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 255, 255);
 Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 0, 255);
 Sphere spheres[4] = {s1, s2, s3, s4};
 
+const Color BACKGROUND_COLOR(255, 255, 255); 
+
 int main() {
   Camera camera(1.0f, 1.0f, 1.0f);
   Canvas canvas(500, 500);
@@ -55,15 +57,15 @@ std::pair<float, float> solveQuadratic(float a, float b, float c) {
                                  std::max(root1, root2));
 }
 
-Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax) {
+Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
   float tClosest = INFINITY;
   Sphere *sphereClosest = NULL;
 
   for (Sphere &s : spheres) {
 
-    float a = dot(v2, v2);
-    float b = 2 * dot(v1 - s.centre, v2);
-    float c = dot(v1 - s.centre, v1 - s.centre) - (s.radius * s.radius);
+    float a = dot(D, D);
+    float b = 2 * dot(O - s.centre, D);
+    float c = dot(O - s.centre, O - s.centre) - (s.radius * s.radius);
 
     std::pair<float, float> roots = solveQuadratic(a, b, c);
 
@@ -83,5 +85,5 @@ Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax) {
     return sphereClosest->color;
   }
 
-  return Color(255, 255, 255);
+  return BACKGROUND_COLOR;
 }
