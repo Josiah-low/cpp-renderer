@@ -7,9 +7,9 @@
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 
-Sphere s1 = Sphere(2.0f, 3.0f, 5.0f, 0.5f, 1.0f, 0.0f, 0.0f);
-Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 0.0f, 1.0f, 0.0f);
-Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 0, 1);
+Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 0, 0);
+Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 0, 255, 0);
+Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 255, 255);
 Sphere spheres[3] = {s1, s2, s3};
 
 int main() {
@@ -65,7 +65,7 @@ Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax) {
   float tClosest = INFINITY;
   Sphere *sphereClosest = NULL;
 
-  for (Sphere s : spheres) {
+  for (Sphere &s : spheres) {
 
     float a = dot(v2, v2);
     float b = 2 * dot(v1 - s.centre, v2);
