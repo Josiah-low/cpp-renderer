@@ -1,52 +1,65 @@
 #pragma once
 #include "../core/vec3.h"
 #include <cassert>
+#include <iostream>
 
+// only for Point and Directional lights, ambient light is specified as a Vec3
+// explicitly in the scene
 struct Light {
   // use 3 floats to represent r, g, b channels for light color instead of
   // the Color Struct, so that can do light multiplication with a Color without
   // clamping
   Vec3 color;
 
-  Light(float r, float g, float b) : color(Vec3(r, g, b)){};
+  Light(float r, float g, float b) : color(Vec3(r, g, b)) {
+    assert(r >= 0);
+    assert(g >= 0);
+    assert(b >= 0);
+  }
 
-  Light(const Vec3 &color) : color(color){};
-};
+  explicit Light(const Vec3 &color) : color(color) {}
 
-struct AmbientLight : public Light {
-  AmbientLight(float r, float g, float b) : Light(Vec3(float)){};
+  virtual ~Light() { std::cout << "Light destructor called." << std::endl; };
 
-  AmbientLight(const Vec3 &color) : Light(color){};
+  virtual Vec3 computeLighting(const Vec3 &pointNormal, const Vec3 &light) = 0;
 };
 
 struct PointLight : public Light {
   Vec3 position;
 
   PointLight(float r, float g, float b, float x, float y, float z)
-      : Light(Vec3(r, g, b)), position(Vec3(x, y, z)){};
+      : Light(Vec3(r, g, b)), position(Vec3(x, y, z)) {}
 
   PointLight(const Vec3 &color, float x, float y, float z)
-      : Light(color), position(Vec3(x, y, z)){};
+      : Light(color), position(Vec3(x, y, z)) {}
 
   PointLight(const Vec3 &color, const Vec3 &position)
-      : Light(color), position(position){};
+      : Light(color), position(position) {}
 
   PointLight(float r, float g, float b, const Vec3 &position)
-      : Light(Vec3(r, g, b)), position(position){};
+      : Light(Vec3(r, g, b)), position(position) {}
+
+  ~PointLight() override {
+    std::cout << "PointLight destructor called." << std::endl;
+  };
 };
 
 struct DirectionalLight : public Light {
   Vec3 direction;
 
   DirectionalLight(float r, float g, float b, float x, float y, float z)
-      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)){};
+      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)) {}
 
   DirectionalLight(const Vec3 &color, float x, float y, float z)
-      : Light(color), direction(Vec3(x, y, z)){};
+      : Light(color), direction(Vec3(x, y, z)) {}
 
   DirectionalLight(const Vec3 &color, const Vec3 &direction)
-      : Light(color), direction(direction){};
+      : Light(color), direction(direction) {}
 
   DirectionalLight(float r, float g, float b, const Vec3 &direction)
-      : Light(Vec3(r, g, b)), direction(direction){};
+      : Light(Vec3(r, g, b)), direction(direction) {}
+
+  ~DirectionalLight() override {
+    std::cout << "DirectionalLight destructor called." << std::endl;
+  };
 };
