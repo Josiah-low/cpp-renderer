@@ -1,6 +1,7 @@
 #pragma once
-#include <cmath>
+#include "core/vec3.h"
 #include <algorithm>
+#include <cmath>
 
 struct Color {
 
@@ -14,7 +15,6 @@ struct Color {
     this->g = std::clamp(g, 0, 255);
     this->b = std::clamp(b, 0, 255);
   }
-
 };
 
 inline Color operator+(const Color p1, const Color p2) {
@@ -30,12 +30,25 @@ inline Color operator*(const Color p1, const Color p2) {
   return Color(p1.r * p2.r, p1.g * p2.g, p1.b * p2.b);
 }
 
-// returns new Color scaled by factor, leaving target Color unchanged
-inline Color operator*(float factor, Color p) {
-  return Color(factor * p.r, factor * p.g, factor * p.b);
+// helper method that turns a float into an int in [0, 255] with rounding
+inline int toChannel(float value) {
+  return static_cast<int>(std::lround(std::clamp(value, 0.0f, 255.0f)));
 }
 
 // returns new Color scaled by factor, leaving target Color unchanged
-inline Color operator*(Color p, float factor) {
-    return factor * p;
+inline Color operator*(float factor, const Color p) {
+  return Color(toChannel(factor * p.r), toChannel(factor * p.g),
+               toChannel(factor * p.b));
 }
+
+// returns new Color scaled by factor, leaving target Color unchanged
+inline Color operator*(const Color p, float factor) { return factor * p; }
+
+// scales Color channelwise with a vector
+inline Color operator*(const Color p, const Vec3 v) {
+  return Color(toChannel(p.r * v.x), toChannel(p.g * v.y),
+               toChannel(p.b * v.z));
+}
+
+// scales Color channelwise with a vector
+inline Color operator*(const Vec3 v, const Color p) { return p * v; }
