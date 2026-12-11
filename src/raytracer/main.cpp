@@ -1,7 +1,8 @@
 #include "../core/canvas.h"
 #include "../core/color.h"
-#include "sphere.h"
 #include "../core/vec3.h"
+#include "camera.h"
+#include "sphere.h"
 #include <cmath>
 #include <cstddef>
 
@@ -14,10 +15,11 @@ Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 0, 255);
 Sphere spheres[4] = {s1, s2, s3, s4};
 
 int main() {
+  Camera camera(1.0f, 1.0f, 1.0f);
   Canvas canvas(20, 20);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
-      Color pixelColor = traceRay(ORIGIN, canvas.toViewport(x, y), 0, INFINITY);
+      Color pixelColor = traceRay(ORIGIN, camera.canvasToViewport(canvas, x, y), 0, INFINITY);
       canvas.putPixel(x, y, pixelColor);
     }
   }
