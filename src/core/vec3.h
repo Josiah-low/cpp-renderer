@@ -52,10 +52,9 @@ struct Vec3 {
     this->y = this->y / len;
     this->z = this->z / len;
   }
-
 };
 
-inline const Vec3 ORIGIN(0.0f, 0.0f, 0.0f); 
+inline const Vec3 ORIGIN(0.0f, 0.0f, 0.0f);
 
 inline Vec3 operator+(const Vec3 v1, const Vec3 v2) {
   return Vec3(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
@@ -70,16 +69,13 @@ inline Vec3 operator*(const Vec3 v1, const Vec3 v2) {
   return Vec3(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
 }
 
-
 // scales vector by a scalar
 inline Vec3 operator*(float factor, const Vec3 v) {
   return Vec3(factor * v.x, factor * v.y, factor * v.z);
 }
 
 // scales vector by a scalar
-inline Vec3 operator*(const Vec3 v, float factor) {
-  return factor * v;
-}
+inline Vec3 operator*(const Vec3 v, float factor) { return factor * v; }
 
 // divides channels pairwise
 inline Vec3 operator/(const Vec3 v1, const Vec3 v2) {
