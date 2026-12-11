@@ -1,7 +1,7 @@
-#include "core/canvas.h"
-#include "core/color.h"
-#include "core/sphere.h"
-#include "core/vec3.h"
+#include "../core/canvas.h"
+#include "../core/color.h"
+#include "../core/sphere.h"
+#include "../core/vec3.h"
 #include <cmath>
 #include <cstddef>
 
@@ -10,25 +10,19 @@ Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 0, 0);
 Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 0, 255, 0);
 Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 0, 255, 255);
-Sphere spheres[3] = {s1, s2, s3};
+Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 0, 255);
+Sphere spheres[4] = {s1, s2, s3, s4};
 
 int main() {
-  std::ofstream out("out.ppm");
-  out << "P3\n500 500\n255\n";
-  // for (int y = 0; y < 256; ++y)
-  //     for (int x = 0; x < 256; ++x)
-  //         out << x << ' ' << y << " 128\n";
-  Canvas canvas(500, 500);
-  for (int i = canvas.minY; i <= canvas.maxY; i++) {
-    for (int j = canvas.minX; j <= canvas.maxX; j++) {
-      Color pixelColor = traceRay(ORIGIN, canvas.toViewport(j, i), 0, INFINITY);
-      canvas.putPixel(j, i, pixelColor);
+  Canvas canvas(20, 20);
+  for (int y = canvas.minY; y <= canvas.maxY; y++) {
+    for (int x = canvas.minX; x <= canvas.maxX; x++) {
+      Color pixelColor = traceRay(ORIGIN, canvas.toViewport(x, y), 0, INFINITY);
+      canvas.putPixel(x, y, pixelColor);
     }
   }
 
-  for (Color pixel : canvas.pixels) {
-    out << pixel.r << ' ' << pixel.g << ' ' << pixel.b << std::endl;
-  }
+  canvas.save("out.ppm");
 }
 
 /**
@@ -39,6 +33,8 @@ int main() {
  * real roots.
  */
 const std::vector<float> solveQuadratic(float a, float b, float c) {
+  assert(a != 0);
+
   std::vector<float> roots;
 
   float discriminant = (b * b) - (4 * (a * c));
@@ -80,9 +76,11 @@ Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax) {
       // take the smaller root to compare
       float root = roots.at(0);
 
-      if (root < tClosest) {
-        tClosest = root;
-        sphereClosest = &s;
+      if (root >= tMin && root < tMax) {
+        if (root < tClosest) {
+          tClosest = root;
+          sphereClosest = &s;
+        }
       }
     }
   }
