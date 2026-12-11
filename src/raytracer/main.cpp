@@ -100,7 +100,7 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
       // L
       Vec3 pointToLight = q.position - pointPosition;
       // N•L
-      float scaleFactor = std::clamp(dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f, 1.0f); 
+      float scaleFactor = std::max(dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f); 
       // color = color * light color * N•L
       accumulatedLightColor = accumulatedLightColor + q.color * scaleFactor;
     }
