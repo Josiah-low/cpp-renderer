@@ -99,14 +99,36 @@ struct DirectionalLight : public Light {
 
   Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
                        const Vec3 &pointToViewer, float shininess) override {
-    // L = -this->direction
+
+    // N = normal at point
+    Vec3 N = pointNormal.normalized();
+
+    // L = point to light = NEGATIVE of this->direction, normalized
     Vec3 pointToLight = -this->direction;
+    Vec3 L = pointToLight.normalized();
+
+    /* Diffuse calculation */
     // N•L
-    float scaleFactor = std::max(
-        // ensures that N•L >= 0. Backfaces resolve to N•L = 0, so this light
-        // will return 0 vector
-        dot(pointNormal.normalized(), pointToLight.normalized()), 0.0f);
+    float diffuseScaleFactor = std::max(dot(N, L), 0.0f);
     // light color * N•L
-    return this->color * scaleFactor;
+    Vec3 diffuseLight = this->color * diffuseScaleFactor;
+
+    /* Specular calculation */
+    Vec3 specularLight(0.0f, 0.0f, 0.0f);
+    if (shininess != MATTE) {
+      // only add specular lighting if sphere is not matte
+      // reflectedRay = 2(N•L)N - L
+      Vec3 reflectedRay =
+          2 * dot(pointNormal.normalized(), pointToLight.normalized()) * N - L;
+      // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
+      Vec3 R = reflectedRay.normalized();
+      // V = point to viewer, normalized
+      Vec3 V = pointToViewer.normalized();
+      // (R•V)^n
+      float specularScaleFactor = std::pow((dot(R, V)), shininess);
+      specularLight = this->color * specularScaleFactor;
+    }
+
+    return diffuseLight + specularLight;
   };
 };
