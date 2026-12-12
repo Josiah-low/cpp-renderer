@@ -149,7 +149,7 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
     for (const auto &q : lights) {
       PointToLightInfo pointToLightInfo = q->sampleFrom(pointPosition);
       // L (normalized)
-      Vec3 L = pointToLightInfo.direction;
+      const Vec3 & L = pointToLightInfo.direction;
       // |distance from point to light|
       float dist = pointToLightInfo.distance;
 

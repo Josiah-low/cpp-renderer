@@ -8,14 +8,11 @@
 inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
 // contains information pertaining to the relationship between a point and this
-// light, namely direction (L): nomalized vector from point to light L, and
+// light, namely direction (L): normalized vector from point to light L, and
 // distance: distance between point and light
 struct PointToLightInfo {
   Vec3 direction; // normalized
   float distance;
-
-  PointToLightInfo(Vec3 direction, float distance)
-      : direction(direction), distance(distance) {}
 };
 
 // only for Point and Directional lights, ambient light is specified as a Vec3
@@ -98,8 +95,8 @@ struct PointLight : public Light {
     Vec3 pointToLight = this->position - pointPosition;
     float distance = pointToLight.length();
     Vec3 direction = pointToLight / distance;
-    return PointToLightInfo(direction, distance);
-  };
+    return PointToLightInfo{direction, distance};
+  }
 };
 
 struct DirectionalLight : public Light {
@@ -124,6 +121,6 @@ struct DirectionalLight : public Light {
   // for DirectionalLight, for every point, direction (L): NEGATIVE of
   // this->direction, and distance: INFINITY
   PointToLightInfo sampleFrom(const Vec3 & /*pointPosition*/) const override {
-    return PointToLightInfo(-this->direction, INFINITY);
-  };
+    return PointToLightInfo{-this->direction, INFINITY};
+  }
 };
