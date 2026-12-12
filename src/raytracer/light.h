@@ -5,7 +5,6 @@
 #include <cmath>
 
 // inline constexpr float POINT_LIGHT_SHADOW_RAY_T_MAX = 1.0f;
-inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX = INFINITY;
 inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
 // contains information pertaining to the relationship between a point and this
@@ -35,12 +34,11 @@ struct Light {
 
   virtual ~Light() {}
 
-  virtual const PointToLightInfo
-  sampleFrom(const Vec3 &pointPosition) const = 0;
+  virtual PointToLightInfo sampleFrom(const Vec3 &pointPosition) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
-  Vec3 const computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
-                             float shininess) const {
+  Vec3 computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
+                       float shininess) const {
     /* Diffuse calculation */
 
     // N•L, clamped to >= 0
@@ -96,8 +94,7 @@ struct PointLight : public Light {
 
   // for PointLight, direction (L): normalized vector from point to light,
   // distance: distance from point to light
-  const PointToLightInfo
-  sampleFrom(const Vec3 &pointPosition) const override {
+  PointToLightInfo sampleFrom(const Vec3 &pointPosition) const override {
     Vec3 pointToLight = this->position - pointPosition;
     float distance = pointToLight.length();
     Vec3 direction = pointToLight / distance;
@@ -110,8 +107,7 @@ struct DirectionalLight : public Light {
 
   // the specified direction vector is normalized by this constructor
   DirectionalLight(float x, float y, float z, float r, float g, float b)
-      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z).normalized()) {
-  }
+      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z).normalized()) {}
 
   DirectionalLight(float x, float y, float z, const Vec3 &color)
       : DirectionalLight(x, y, z, color.x, color.y, color.z) {}
@@ -127,8 +123,7 @@ struct DirectionalLight : public Light {
 
   // for DirectionalLight, for every point, direction (L): NEGATIVE of
   // this->direction, and distance: INFINITY
-  const PointToLightInfo
-  sampleFrom(const Vec3 & /*pointPosition*/) const override {
+  PointToLightInfo sampleFrom(const Vec3 & /*pointPosition*/) const override {
     return PointToLightInfo(-this->direction, INFINITY);
   };
 };
