@@ -13,32 +13,32 @@ const Color BACKGROUND_COLOR(255, 255, 255);
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 
-Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1.0f);
+Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1000.0f);
 Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, 30.0f);
 Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 10.0f);
 Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, 1000.0f);
-Sphere s5 = Sphere(0.0f, -5001.0f, 2.0f, 5000.0f, 255, 255, 5, 100.0f);
-Sphere s6 = Sphere(0.0f, 0.0f, 2.0f, 0.1f, 255, 255, 255, 100.0f);
+Sphere s5 = Sphere(0.0f, -501.0f, 2.0f, 500.0f, 255, 255, 5, 100.0f);
+Sphere s6 = Sphere(0.0f, 0.0f, 2.0f, 0.1f, 200, 200, 200, 200.0f);
 Sphere spheres[6] = {s1, s2, s3, s4, s5, s6};
 
 // single ambient light defined explicitly here
 const Vec3 ambientLight(0.2f, 0.0f, 0.0f);
-// PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 1.0f, 1.0f, 0.0f);
-// PointLight q2 = PointLight(0.6f, 0.0f, 0.5f, -5.0f, 0.0f, 4.0f);
-// DirectionalLight q3 = DirectionalLight(0.5, 0.3f, 0.0f, 0.0f, 0.0f, -1.0f);
-// DirectionalLight q4 = DirectionalLight(0.5f, 0.2f, 0.0f, -1.0f, -1.0f, 1.0f);
-PointLight q5 = PointLight(0.6f, 0.6f, 0.5f, 0.0f, 0.0f, 1.0f);
+// PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f);
+// PointLight q2 = PointLight(-5.0f, 0.0f, 4.0f, 0.6f, 0.0f, 0.5f);
+// DirectionalLight q3 = DirectionalLight(0.0f, 0.0f, -1.0f, 0.5, 0.3f, 0.0f);
+DirectionalLight q4 = DirectionalLight(1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+// PointLight q5 = PointLight(0.0f, 0.0f, 1.0f, 0.6f, 0.6f, 0.5f);
 std::vector<std::unique_ptr<Light>> lights;
 
 int main() {
   // lights.push_back(std::make_unique<PointLight>(q1));
   // lights.push_back(std::make_unique<PointLight>(q2));
   // lights.push_back(std::make_unique<DirectionalLight>(q3));
-  // lights.push_back(std::make_unique<DirectionalLight>(q4));
-  lights.push_back(std::make_unique<PointLight>(q5));
+  lights.push_back(std::make_unique<DirectionalLight>(q4));
+  // lights.push_back(std::make_unique<PointLight>(q5));
 
   Camera camera;
-  Canvas canvas(1024, 1024);
+  Canvas canvas(500, 500);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
@@ -79,6 +79,8 @@ std::pair<float, float> solveQuadratic(float a, float b, float c) {
                                  std::max(root1, root2));
 }
 
+// returns pointer to closest intersecting sphere and the corresponding t value,
+// given a ray and its t range
 std::pair<Sphere *, float> closestIntersection(const Vec3 &O, const Vec3 &D,
                                                float tMin, float tMax) {
   float tClosest = INFINITY;
@@ -129,13 +131,21 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
     // add ambient light color first
     Vec3 accumulatedLightColor = ambientLight;
 
+    // accumulate the light colors by adding each light's intensity (light
+    // color * N•L)
     for (const auto &q : lights) {
-      // accumulate the light colors by adding each light's intensity (light
-      // color * N•L)
-      accumulatedLightColor =
-          accumulatedLightColor + q->computeLighting(pointPosition, pointNormal,
-                                                     pointToViewer,
-                                                     sphereClosest->shininess);
+      // test for shadows
+      std::pair<Sphere *, float> shadowRayIntersection =
+          closestIntersection(pointPosition, q->pointToLight(pointPosition),
+                              SHADOW_RAY_T_MIN, q->getShadowRayTMax());
+
+      // only if no object blocking shadow ray, this light contributes
+      if (shadowRayIntersection.first == nullptr) {
+        accumulatedLightColor =
+            accumulatedLightColor +
+            q->computeLighting(pointPosition, pointNormal, pointToViewer,
+                               sphereClosest->shininess);
+      }
     }
 
     // multiply accumulated light color with the sphere's color
