@@ -36,7 +36,7 @@ struct Light {
   virtual ~Light() {}
 
   virtual const PointToLightInfo
-  pointToLightInfo(const Vec3 &pointPosition) const = 0;
+  sampleFrom(const Vec3 &pointPosition) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
   Vec3 const computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
@@ -97,7 +97,7 @@ struct PointLight : public Light {
   // for PointLight, direction (L): normalized vector from point to light,
   // distance: distance from point to light
   const PointToLightInfo
-  pointToLightInfo(const Vec3 &pointPosition) const override {
+  sampleFrom(const Vec3 &pointPosition) const override {
     Vec3 pointToLight = this->position - pointPosition;
     float distance = pointToLight.length();
     Vec3 direction = pointToLight / distance;
@@ -128,7 +128,7 @@ struct DirectionalLight : public Light {
   // for DirectionalLight, for every point, direction (L): NEGATIVE of
   // this->direction, and distance: INFINITY
   const PointToLightInfo
-  pointToLightInfo(const Vec3 & /*pointPosition*/) const override {
+  sampleFrom(const Vec3 & /*pointPosition*/) const override {
     return PointToLightInfo(-this->direction, INFINITY);
   };
 };
