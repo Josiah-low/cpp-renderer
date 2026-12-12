@@ -1,5 +1,6 @@
 #pragma once
 #include "../core/vec3.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -21,9 +22,10 @@ struct Light {
 
   virtual ~Light(){};
 
-  virtual Vec3 computeLighting(const Vec3 &pointPosition,
-                               const Vec3 &pointNormal,
-                               const Vec3 &pointToViewer, float shininess) = 0;
+  virtual Vec3 const computeLighting(const Vec3 &pointPosition,
+                                     const Vec3 &pointNormal,
+                                     const Vec3 &pointToViewer,
+                                     float shininess) = 0;
 };
 
 struct PointLight : public Light {
@@ -43,7 +45,7 @@ struct PointLight : public Light {
 
   ~PointLight() override{};
 
-  Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
+  Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
                        const Vec3 &pointToViewer, float shininess) override {
 
     // N = normal at point
@@ -74,8 +76,7 @@ struct PointLight : public Light {
       // only add specular lighting if sphere is not matte
 
       // reflectedRay = 2(N•L)N - L
-      Vec3 reflectedRay =
-          2 * diffuseScaleFactor * N - L;
+      Vec3 reflectedRay = 2 * diffuseScaleFactor * N - L;
 
       // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
       Vec3 R = reflectedRay.normalized();
@@ -97,20 +98,22 @@ struct DirectionalLight : public Light {
   Vec3 direction;
 
   DirectionalLight(float r, float g, float b, float x, float y, float z)
-      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)) {}
+      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)) {
+        assert(!(x == 0 && y == 0 && z == 0));
+      }
 
   DirectionalLight(const Vec3 &color, float x, float y, float z)
-      : Light(color), direction(Vec3(x, y, z)) {}
+      : DirectionalLight(color.x, color.y, color.z, x, y, z) {}
 
   DirectionalLight(const Vec3 &color, const Vec3 &direction)
-      : Light(color), direction(direction) {}
+      : DirectionalLight(color.x, color.y, color.z, direction.x, direction.y, direction.z) {}
 
   DirectionalLight(float r, float g, float b, const Vec3 &direction)
-      : Light(Vec3(r, g, b)), direction(direction) {}
+      : DirectionalLight(r, g, b, direction.x, direction.y, direction.z) {}
 
   ~DirectionalLight() override{};
 
-  Vec3 computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
+  Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
                        const Vec3 &pointToViewer, float shininess) override {
 
     // N = normal at point
@@ -141,8 +144,7 @@ struct DirectionalLight : public Light {
       // only add specular lighting if sphere is not matte
 
       // reflectedRay = 2(N•L)N - L
-      Vec3 reflectedRay =
-          2 * diffuseScaleFactor * N - L;
+      Vec3 reflectedRay = 2 * diffuseScaleFactor * N - L;
 
       // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
       Vec3 R = reflectedRay.normalized();
