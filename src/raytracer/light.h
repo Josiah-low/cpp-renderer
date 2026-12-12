@@ -27,13 +27,11 @@ struct Light {
   // clamping
   Vec3 color;
 
-  Light(float r, float g, float b) : color(Vec3(r, g, b)) {
-    assert(r >= 0);
-    assert(g >= 0);
-    assert(b >= 0);
+  explicit Light(const Vec3 &color) : color(color) {
+    assert(color.x >= 0);
+    assert(color.y >= 0);
+    assert(color.z >= 0);
   }
-
-  explicit Light(const Vec3 &color) : color(color) {}
 
   virtual ~Light() {}
 
@@ -101,8 +99,8 @@ struct PointLight : public Light {
   const PointToLightInfo
   pointToLightInfo(const Vec3 &pointPosition) const override {
     Vec3 pointToLight = this->position - pointPosition;
-    Vec3 direction = pointToLight.normalized();
     float distance = pointToLight.length();
+    Vec3 direction = pointToLight / distance;
     return PointToLightInfo(direction, distance);
   };
 };
@@ -113,7 +111,6 @@ struct DirectionalLight : public Light {
   // the specified direction vector is normalized by this constructor
   DirectionalLight(float x, float y, float z, float r, float g, float b)
       : Light(Vec3(r, g, b)), direction(Vec3(x, y, z).normalized()) {
-    assert(!(x == 0 && y == 0 && z == 0));
   }
 
   DirectionalLight(float x, float y, float z, const Vec3 &color)
