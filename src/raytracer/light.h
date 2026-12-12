@@ -4,7 +4,7 @@
 #include <cassert>
 #include <cmath>
 
-inline constexpr float POINT_LIGHT_SHADOW_RAY_T_MAX = 1.0f;
+// inline constexpr float POINT_LIGHT_SHADOW_RAY_T_MAX = 1.0f;
 inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX = INFINITY;
 inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
@@ -26,22 +26,16 @@ struct Light {
 
   virtual ~Light() {}
 
-  // returns the vector from a given point to this light (unnormalized)
-  virtual Vec3 pointToLight(const Vec3 &pointPosition) = 0;
+  // returns the vector from a given point to this light (unnormalized for PointLight)
+  virtual Vec3 pointToLight(const Vec3 &pointPosition) const = 0;
 
   // returns the tMax value for shadow ray intersection computation
   // 1.0f for PointLight, INFINITY for DirectionalLight
-  virtual float shadowRayTMax() const = 0;
+  virtual float shadowRayTMax(float pointToLightLength) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
-  Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
-                             const Vec3 &pointToViewer, float shininess) {
-    // N = normal at point
-    Vec3 N = pointNormal.normalized();
-
-    // L = point to light = NEGATIVE of this->direction, normalized
-    Vec3 L = this->pointToLight(pointPosition).normalized();
-
+  Vec3 const computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
+                             float shininess) const {
     /* Diffuse calculation */
 
     // N•L, clamped to >= 0
@@ -67,9 +61,6 @@ struct Light {
 
       // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
       Vec3 R = reflectedRay.normalized();
-
-      // V = point to viewer, normalized
-      Vec3 V = pointToViewer.normalized();
 
       // R•V, clamped to >= 0
       float RdotV = std::max(dot(R, V), 0.0f);
@@ -99,17 +90,17 @@ struct PointLight : public Light {
   ~PointLight() override{};
 
   // returns UNNORMALIZED L
-  Vec3 pointToLight(const Vec3 &pointPosition) override {
+  Vec3 pointToLight(const Vec3 &pointPosition) const override {
     return this->position - pointPosition;
   }
 
-  float shadowRayTMax() const override { return POINT_LIGHT_SHADOW_RAY_T_MAX; }
+  float shadowRayTMax(float pointToLightLength) const override { return pointToLightLength; }
 };
 
 struct DirectionalLight : public Light {
   Vec3 direction;
 
-  // the specified directional vector is normalized by this constructor
+  // the specified direction vector is normalized by this constructor
   DirectionalLight(float x, float y, float z, float r, float g, float b)
       : Light(Vec3(r, g, b)), direction(Vec3(x, y, z).normalized()) {
     assert(!(x == 0 && y == 0 && z == 0));
@@ -128,11 +119,11 @@ struct DirectionalLight : public Light {
   ~DirectionalLight() override{};
 
   // returns NORMALIZED L = NEGATIVE this->direction
-  Vec3 pointToLight(const Vec3 & /*pointPosition*/) override {
+  Vec3 pointToLight(const Vec3 & /*pointPosition*/) const override {
     return -this->direction;
   }
 
-  float shadowRayTMax() const override {
+  float shadowRayTMax(float /*pointToLightLength*/) const override {
     return DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX;
   }
 };
