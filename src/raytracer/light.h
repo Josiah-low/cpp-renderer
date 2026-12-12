@@ -82,21 +82,21 @@ struct Light {
 struct PointLight : public Light {
   Vec3 position;
 
-  PointLight(float r, float g, float b, float x, float y, float z)
+  PointLight(float x, float y, float z, float r, float g, float b)
       : Light(Vec3(r, g, b)), position(Vec3(x, y, z)) {}
 
-  PointLight(const Vec3 &color, float x, float y, float z)
+  PointLight(float x, float y, float z, const Vec3 &color)
       : Light(color), position(Vec3(x, y, z)) {}
 
-  PointLight(const Vec3 &color, const Vec3 &position)
+  PointLight(const Vec3 &position, const Vec3 &color)
       : Light(color), position(position) {}
 
-  PointLight(float r, float g, float b, const Vec3 &position)
+  PointLight(const Vec3 &position, float r, float g, float b)
       : Light(Vec3(r, g, b)), position(position) {}
 
   ~PointLight() override{};
 
-  // returns L unnormalized
+  // returns unnormalized L
   const Vec3 pointToLight(const Vec3 &pointPosition) override {
     return this->position - pointPosition;
   }
@@ -104,25 +104,24 @@ struct PointLight : public Light {
   virtual float getShadowRayTMax() const override {
     return POINT_LIGHT_SHADOW_RAY_TMAX;
   }
-
 };
 
 struct DirectionalLight : public Light {
   Vec3 direction;
 
-  DirectionalLight(float r, float g, float b, float x, float y, float z)
+  DirectionalLight(float x, float y, float z, float r, float g, float b)
       : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)) {
     assert(!(x == 0 && y == 0 && z == 0));
   }
 
-  DirectionalLight(const Vec3 &color, float x, float y, float z)
+  DirectionalLight(float x, float y, float z, const Vec3 &color)
       : DirectionalLight(color.x, color.y, color.z, x, y, z) {}
 
-  DirectionalLight(const Vec3 &color, const Vec3 &direction)
+  DirectionalLight(const Vec3 &direction, const Vec3 &color)
       : DirectionalLight(color.x, color.y, color.z, direction.x, direction.y,
                          direction.z) {}
 
-  DirectionalLight(float r, float g, float b, const Vec3 &direction)
+  DirectionalLight(const Vec3 &direction, float r, float g, float b)
       : DirectionalLight(r, g, b, direction.x, direction.y, direction.z) {}
 
   ~DirectionalLight() override{};
@@ -134,5 +133,5 @@ struct DirectionalLight : public Light {
 
   virtual float getShadowRayTMax() const override {
     return DIRECTIONAL_LIGHT_SHADOW_RAY_TMAX;
-  }  
+  }
 };
