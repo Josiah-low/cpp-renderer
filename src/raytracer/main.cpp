@@ -11,8 +11,12 @@
 
 const inline Color BACKGROUND_COLOR(2, 2, 20);
 
-inline constexpr int RECURSION_MAX_DEPTH = 10;
+inline constexpr int RECURSION_MAX_DEPTH = 3;
 
+// in world units (valid as the ray direction used with this is unit length)
+inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
+
+// in world units (valid as the ray direction used with this is unit length)
 inline constexpr float REFLECTED_RAY_T_MIN = 0.001f;
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax,
@@ -43,11 +47,11 @@ int main() {
   lights.push_back(std::make_unique<PointLight>(q5));
 
   Camera camera;
-  Canvas canvas(50, 50);
+  Canvas canvas(1024, 1024);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
-      Color pixelColor = traceRay(camera.position, pixelCoordsInWorldSpace, 1,
+      Color pixelColor = traceRay(camera.position, pixelCoordsInWorldSpace, 1.0f,
                                   INFINITY, RECURSION_MAX_DEPTH);
       canvas.putPixel(x, y, pixelColor);
     }
@@ -85,7 +89,8 @@ std::pair<float, float> solveQuadratic(float a, float b, float c) {
 }
 
 // returns pointer to closest intersecting sphere and the corresponding t value,
-// given a ray and its t range
+// given a ray and its t range. tMin and tMax are distances in world units ONLY
+// if D is a unit vector
 std::pair<Sphere *, float> closestIntersection(const Vec3 &O, const Vec3 &D,
                                                float tMin, float tMax) {
   float tClosest = INFINITY;
@@ -149,13 +154,13 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
     for (const auto &q : lights) {
       PointToLightInfo pointToLightInfo = q->sampleFrom(pointPosition);
       // L (normalized)
-      const Vec3 & L = pointToLightInfo.direction;
+      const Vec3 &L = pointToLightInfo.direction;
       // |distance from point to light|
       float dist = pointToLightInfo.distance;
 
       // test for shadows
-      std::pair<Sphere *, float> shadowRayIntersection = closestIntersection(
-          pointPosition, L, SHADOW_RAY_T_MIN, dist);
+      std::pair<Sphere *, float> shadowRayIntersection =
+          closestIntersection(pointPosition, L, SHADOW_RAY_T_MIN, dist);
 
       // only if no object blocking shadow ray, this light contributes to the
       // point's color
@@ -178,8 +183,8 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
       return localColor;
     }
 
-    // compute reflected color
-    Vec3 reflectedVector = reflect(pointToViewer, pointNormal);
+    // Recursively compute color of reflected ray
+    Vec3 reflectedVector = reflect(V, N);
     Color reflectedColor =
         traceRay(pointPosition, reflectedVector, REFLECTED_RAY_T_MIN, INFINITY,
                  recursionDepth - 1);
