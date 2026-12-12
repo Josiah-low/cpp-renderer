@@ -11,10 +11,10 @@ constexpr float VIEWPORT_DISTANCE = 1.0f;
 constexpr Vec3 CAMERA_POSITION(ORIGIN);
 
 struct Camera {
-  float viewportW = VIEWPORT_WIDTH;
-  float viewportH = VIEWPORT_HEIGHT;
-  float viewportD = VIEWPORT_DISTANCE;
-  Vec3 position = CAMERA_POSITION;
+  float viewportW;
+  float viewportH;
+  float viewportD;
+  Vec3 position;
 
   Camera(float viewportW = VIEWPORT_WIDTH, float viewportH = VIEWPORT_HEIGHT,
          float viewportD = VIEWPORT_DISTANCE,
