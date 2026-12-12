@@ -62,7 +62,7 @@ struct PointLight : public Light {
 
     /* Specular calculation */
     Vec3 specularLight(0.0f, 0.0f, 0.0f);
-    if (shininess != MATTE) {
+    if (shininess > 0.0f) {
       // only add specular lighting if sphere is not matte
       // reflectedRay = 2(N•L)N - L
       Vec3 reflectedRay =
