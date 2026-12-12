@@ -8,18 +8,21 @@ struct Sphere {
     float radius;
     Color color;
 
-    Sphere(const Vec3& centre, float radius, const Color& color)
-        : centre(centre), radius(radius), color(color) {
+    // -1.0f if non-specular
+    float shininess;
+    
+    Sphere(const Vec3& centre, float radius, const Color& color, float shininess)
+        : centre(centre), radius(radius), color(color), shininess((shininess)) {
             assert(radius > 0.0f);
         }
 
-    Sphere(float x, float y, float z, float radius, const Color& color)
-        : Sphere(Vec3(x, y, z), radius, color) {}
+    Sphere(float x, float y, float z, float radius, const Color& color, float shininess)
+        : Sphere(Vec3(x, y, z), radius, color, shininess(shininess)) {}
 
-    Sphere(float x, float y, float z, float radius, int r, int g, int b)
-        : Sphere(Vec3(x, y, z), radius, Color(r, g, b)) {}
+    Sphere(float x, float y, float z, float radius, int r, int g, int b, float shininess)
+        : Sphere(Vec3(x, y, z), radius, Color(r, g, b), shininess) {}
 
-    Sphere(const Vec3& centre, float radius, int r, int g, int b)
-        : Sphere(centre, radius, Color(r, g, b)) {}
+    Sphere(const Vec3& centre, float radius, int r, int g, int b, float shininess)
+        : Sphere(centre, radius, Color(r, g, b), shininess) {}
 
 };

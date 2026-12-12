@@ -1,7 +1,6 @@
 #pragma once
 #include "../core/vec3.h"
 #include <cassert>
-#include <iostream>
 
 // only for Point and Directional lights, ambient light is specified as a Vec3
 // explicitly in the scene
