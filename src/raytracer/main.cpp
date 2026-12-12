@@ -11,31 +11,32 @@
 
 const Color BACKGROUND_COLOR(255, 255, 255);
 
-Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
+Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax,
+               int depth);
 
-Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1000.0f);
-Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, 30.0f);
-Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 10.0f);
-Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, 1000.0f);
-Sphere s5 = Sphere(0.0f, -501.0f, 2.0f, 500.0f, 255, 255, 5, 100.0f);
-Sphere s6 = Sphere(0.0f, 0.0f, 2.0f, 0.1f, 200, 200, 200, 200.0f);
+Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1000.0f, 0.5f);
+Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, 30.0f, 0.5f);
+Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 10.0f, 0.5f);
+Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, 1000.0f, 0.2f);
+Sphere s5 = Sphere(0.0f, -51.0f, 2.0f, 50.0f, 255, 255, 5, 100.0f, 0.0f);
+Sphere s6 = Sphere(0.0f, 0.0f, 2.0f, 0.1f, 200, 200, 200, 200.0f, 0.05f);
 Sphere spheres[6] = {s1, s2, s3, s4, s5, s6};
 
 // single ambient light defined explicitly here
 const Vec3 ambientLight(0.2f, 0.0f, 0.0f);
 // PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f);
 // PointLight q2 = PointLight(-5.0f, 0.0f, 4.0f, 0.6f, 0.0f, 0.5f);
-// DirectionalLight q3 = DirectionalLight(0.0f, 0.0f, -1.0f, 0.5, 0.3f, 0.0f);
+DirectionalLight q3 = DirectionalLight(0.0f, 0.0f, -1.0f, 0.5, 0.3f, 0.0f);
 DirectionalLight q4 = DirectionalLight(1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f);
-// PointLight q5 = PointLight(0.0f, 0.0f, 1.0f, 0.6f, 0.6f, 0.5f);
+PointLight q5 = PointLight(0.0f, 0.0f, 1.0f, 0.6f, 0.6f, 0.5f);
 std::vector<std::unique_ptr<Light>> lights;
 
 int main() {
   // lights.push_back(std::make_unique<PointLight>(q1));
   // lights.push_back(std::make_unique<PointLight>(q2));
-  // lights.push_back(std::make_unique<DirectionalLight>(q3));
+  lights.push_back(std::make_unique<DirectionalLight>(q3));
   lights.push_back(std::make_unique<DirectionalLight>(q4));
-  // lights.push_back(std::make_unique<PointLight>(q5));
+  lights.push_back(std::make_unique<PointLight>(q5));
 
   Camera camera;
   Canvas canvas(500, 500);
@@ -43,7 +44,7 @@ int main() {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
       Color pixelColor =
-          traceRay(camera.position, pixelCoordsInWorldSpace, 1, INFINITY);
+          traceRay(camera.position, pixelCoordsInWorldSpace, 1, INFINITY, 3);
       canvas.putPixel(x, y, pixelColor);
     }
   }
@@ -114,7 +115,8 @@ std::pair<Sphere *, float> closestIntersection(const Vec3 &O, const Vec3 &D,
   return std::pair<Sphere *, float>(sphereClosest, tClosest);
 }
 
-Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
+Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
+               int recursionDepth) {
   std::pair<Sphere *, float> closestSphereAndT =
       closestIntersection(O, D, tMin, tMax);
   const Sphere *sphereClosest = closestSphereAndT.first;
@@ -137,9 +139,10 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
       // test for shadows
       std::pair<Sphere *, float> shadowRayIntersection =
           closestIntersection(pointPosition, q->pointToLight(pointPosition),
-                              SHADOW_RAY_T_MIN, q->getShadowRayTMax());
+                              SHADOW_RAY_T_MIN, q->shadowRayTMax());
 
-      // only if no object blocking shadow ray, this light contributes
+      // only if no object blocking shadow ray, this light contributes to the
+      // point's color
       if (shadowRayIntersection.first == nullptr) {
         accumulatedLightColor =
             accumulatedLightColor +
@@ -148,8 +151,21 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
       }
     }
 
-    // multiply accumulated light color with the sphere's color
-    return accumulatedLightColor * sphereClosest->color;
+    // local color = Iphong = multiply accumulated light color with the sphere's
+    // color
+    Color localColor = accumulatedLightColor * sphereClosest->color;
+
+    if (recursionDepth <= 0 || sphereClosest->reflectivity <= 0.0f) {
+      return localColor;
+    }
+
+    // compute reflected color
+    Vec3 reflectedVector = reflect(pointToViewer, pointNormal);
+    Color reflectedColor =
+        traceRay(pointPosition, reflectedVector, 0.001f, INFINITY, recursionDepth - 1);
+    // return Iphong + reflectivity * (next ray color)
+    return localColor * (1 - sphereClosest->reflectivity) +
+           reflectedColor * sphereClosest->reflectivity;
   }
 
   // ray doesn't hit any sphere
