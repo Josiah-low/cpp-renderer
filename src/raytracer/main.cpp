@@ -2,24 +2,19 @@
 #include "../core/color.h"
 #include "../core/vec3.h"
 #include "camera.h"
-#include "light.h"
 #include "raytracer.h"
 #include "scene.h"
-#include "sphere.h"
 
 #include <cmath>
-#include <memory>
-#include <vector>
 
 // build demo scene with 6 spheres, 2 directional lights, 1 point light, and
 // default ambient light and background color
-Scene buildDemoScene();
 
 int main() {
   Scene scene = buildDemoScene();
   Camera camera;
-  // camera.position = Vec3(1.0f, 0.0f, -20.0f); // testing if changing camera position works
-  Canvas canvas(1024, 1024);
+  // camera.position = Vec3(-0.5f, -0.5f, 1.5f); // testing if changing camera position works
+  Canvas canvas(512, 512);
 
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
@@ -32,31 +27,4 @@ int main() {
   }
 
   canvas.save("out.ppm");
-}
-
-Scene buildDemoScene() {
-  Scene scene;
-
-  // add spheres
-  scene.spheres.emplace_back(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1000.0f,
-                             0.1f);
-  scene.spheres.emplace_back(-1.0f, -1.0f, 3.0f, 1.0f, 200, 200, 200, MATTE,
-                             0.5f);
-  scene.spheres.emplace_back(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 50.0f, 0.5f);
-  scene.spheres.emplace_back(2.0f, 2.0f, -1.0f, 2.0f, 255, 0, 255, 1000.0f,
-                             0.0f);
-  scene.spheres.emplace_back(0.0f, -51.0f, 2.0f, 50.0f, 255, 255, 5, 100.0f,
-                             0.0f);
-  scene.spheres.emplace_back(0.0f, 0.0f, 2.0f, 0.1f, 200, 200, 200, 200.0f,
-                             0.05f);
-
-  // add lights
-  scene.lights.push_back(
-      std::make_unique<DirectionalLight>(0.0f, 0.0f, -1.0f, 0.5, 0.3f, 0.0f));
-  scene.lights.push_back(
-      std::make_unique<DirectionalLight>(1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f));
-  scene.lights.push_back(
-      std::make_unique<PointLight>(0.0f, 0.0f, 1.0f, 0.6f, 0.6f, 0.5f));
-
-  return scene;
 }

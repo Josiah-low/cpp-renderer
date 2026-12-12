@@ -15,6 +15,7 @@ inline constexpr float CAMERA_RAY_T_MIN = 1.0f;
 constexpr float VIEWPORT_WIDTH = 1.0f;
 constexpr float VIEWPORT_HEIGHT = 1.0f;
 constexpr float VIEWPORT_DISTANCE = 1.0f;
+// distance in front of camera
 constexpr Vec3 CAMERA_POSITION = ORIGIN;
 
 struct Camera {

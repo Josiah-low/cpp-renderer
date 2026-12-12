@@ -28,3 +28,30 @@ struct Scene {
     assert(ambientLight.z >= 0);
   }
 };
+
+inline Scene buildDemoScene() {
+  Scene scene;
+
+  // add spheres
+  scene.spheres.emplace_back(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1000.0f,
+                             0.1f);
+  scene.spheres.emplace_back(-1.0f, -1.0f, 3.0f, 1.0f, 200, 200, 200, MATTE,
+                             0.5f);
+  scene.spheres.emplace_back(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 50.0f, 0.5f);
+  scene.spheres.emplace_back(2.0f, 2.0f, -1.0f, 2.0f, 255, 0, 255, 1000.0f,
+                             0.0f);
+  scene.spheres.emplace_back(0.0f, -51.0f, 2.0f, 50.0f, 255, 255, 5, 100.0f,
+                             0.0f);
+  scene.spheres.emplace_back(0.0f, 0.0f, 2.0f, 0.1f, 200, 200, 200, 200.0f,
+                             0.05f);
+
+  // add lights
+  scene.lights.push_back(
+      std::make_unique<DirectionalLight>(0.0f, 0.0f, -1.0f, 0.5, 0.3f, 0.0f));
+  scene.lights.push_back(
+      std::make_unique<DirectionalLight>(1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f));
+  scene.lights.push_back(
+      std::make_unique<PointLight>(0.0f, 0.0f, 1.0f, 0.6f, 0.6f, 0.5f));
+
+  return scene;
+}
