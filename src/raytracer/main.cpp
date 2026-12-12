@@ -18,13 +18,14 @@ Scene buildDemoScene();
 int main() {
   Scene scene = buildDemoScene();
   Camera camera;
+  // camera.position = Vec3(1.0f, 0.0f, -20.0f); // testing if changing camera position works
   Canvas canvas(1024, 1024);
 
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
       Color pixelColor =
-          traceRay(scene, camera.position, pixelCoordsInWorldSpace, 1.0f,
+          traceRay(scene, camera.position, pixelCoordsInWorldSpace, CAMERA_RAY_T_MIN,
                    INFINITY, RECURSION_MAX_DEPTH);
       canvas.putPixel(x, y, pixelColor);
     }

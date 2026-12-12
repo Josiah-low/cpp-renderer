@@ -9,9 +9,9 @@
 #include <memory>
 #include <vector>
 
-inline constexpr Vec3 DEFAULT_AMBIENT_LIGHT = Vec3(0.2f, 0.0f, 0.0f);
+constexpr Vec3 DEFAULT_AMBIENT_LIGHT = Vec3(0.2f, 0.0f, 0.0f);
 
-inline const Color DEFAULT_BACKGROUND_COLOR = Color(2, 2, 20);
+const Color DEFAULT_BACKGROUND_COLOR = Color(2, 2, 20);
 
 // scene properties, including the objects, lights, and background color
 struct Scene {
