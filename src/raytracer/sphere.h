@@ -19,7 +19,7 @@ struct Sphere {
 
   Sphere(const Vec3 &centre, float radius, const Color &color, float shininess,
          float reflectivity)
-      : centre(centre), radius(radius), color(color), shininess((shininess)) {
+      : centre(centre), radius(radius), color(color), shininess((shininess)), reflectivity(reflectivity) {
     assert(radius > 0.0f);
     assert(shininess > 0.0f || shininess == MATTE);
     assert(reflectivity >= 0.0f && reflectivity <= 1.0f);

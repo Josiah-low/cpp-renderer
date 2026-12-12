@@ -4,8 +4,9 @@
 #include <cassert>
 #include <cmath>
 
-inline constexpr float POINT_LIGHT_SHADOW_RAY_TMAX = 1.0f;
-inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_TMAX = INFINITY;
+inline constexpr float POINT_LIGHT_SHADOW_RAY_T_MAX = 1.0f;
+inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX = INFINITY;
+inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
 // only for Point and Directional lights, ambient light is specified as a Vec3
 // explicitly in the scene
@@ -29,7 +30,7 @@ struct Light {
   virtual const Vec3 pointToLight(const Vec3 &pointPosition) = 0;
 
   // returns the tMax value for shadow ray intersection computation
-  virtual float getShadowRayTMax() const = 0;
+  virtual float shadowRayTMax() const = 0;
 
   // computes this light's diffuse + specular contribution to a point
   Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
@@ -96,13 +97,13 @@ struct PointLight : public Light {
 
   ~PointLight() override{};
 
-  // returns unnormalized L
+  // returns UNNORMALIZED L
   const Vec3 pointToLight(const Vec3 &pointPosition) override {
     return this->position - pointPosition;
   }
 
-  virtual float getShadowRayTMax() const override {
-    return POINT_LIGHT_SHADOW_RAY_TMAX;
+  virtual float shadowRayTMax() const override {
+    return POINT_LIGHT_SHADOW_RAY_T_MAX;
   }
 };
 
@@ -126,12 +127,12 @@ struct DirectionalLight : public Light {
 
   ~DirectionalLight() override{};
 
-  // returns unnormalized L = NEGATIVE this->direction
+  // returns UNNORMALIZED L = NEGATIVE this->direction
   const Vec3 pointToLight(const Vec3 & /*pointPosition*/) override {
     return -this->direction;
   }
 
-  virtual float getShadowRayTMax() const override {
-    return DIRECTIONAL_LIGHT_SHADOW_RAY_TMAX;
+  virtual float shadowRayTMax() const override {
+    return DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX;
   }
 };
