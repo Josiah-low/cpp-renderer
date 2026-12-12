@@ -4,6 +4,9 @@
 #include <cassert>
 #include <cmath>
 
+inline constexpr float POINT_LIGHT_SHADOW_RAY_TMAX = 1.0f;
+inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_TMAX = INFINITY;
+
 // only for Point and Directional lights, ambient light is specified as a Vec3
 // explicitly in the scene
 struct Light {
@@ -20,12 +23,15 @@ struct Light {
 
   explicit Light(const Vec3 &color) : color(color) {}
 
-  virtual ~Light(){};
+  virtual ~Light() {}
 
   // returns the vector from a given point to this light (unnormalized)
   virtual const Vec3 pointToLight(const Vec3 &pointPosition) = 0;
 
-  // computes this light's diffuse + specular contribution to a point 
+  // returns the tMax value for shadow ray intersection computation
+  virtual float getShadowRayTMax() const = 0;
+
+  // computes this light's diffuse + specular contribution to a point
   Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
                              const Vec3 &pointToViewer, float shininess) {
     // N = normal at point
@@ -94,6 +100,11 @@ struct PointLight : public Light {
   const Vec3 pointToLight(const Vec3 &pointPosition) override {
     return this->position - pointPosition;
   }
+
+  virtual float getShadowRayTMax() const override {
+    return POINT_LIGHT_SHADOW_RAY_TMAX;
+  }
+
 };
 
 struct DirectionalLight : public Light {
@@ -120,4 +131,8 @@ struct DirectionalLight : public Light {
   const Vec3 pointToLight(const Vec3 & /*pointPosition*/) override {
     return -this->direction;
   }
+
+  virtual float getShadowRayTMax() const override {
+    return DIRECTIONAL_LIGHT_SHADOW_RAY_TMAX;
+  }  
 };
