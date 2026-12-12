@@ -147,7 +147,7 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
     // accumulate the light colors by adding each light's intensity (light
     // color * N•L)
     for (const auto &q : lights) {
-      PointToLightInfo pointToLightInfo = q->pointToLightInfo(pointPosition);
+      PointToLightInfo pointToLightInfo = q->sampleFrom(pointPosition);
       // L (normalized)
       Vec3 L = pointToLightInfo.direction;
       // |distance from point to light|
