@@ -25,6 +25,7 @@ struct Light {
   // returns the vector from a given point to this light (unnormalized)
   virtual const Vec3 pointToLight(const Vec3 &pointPosition) = 0;
 
+  // computes this light's diffuse + specular contribution to a point 
   Vec3 const computeLighting(const Vec3 &pointPosition, const Vec3 &pointNormal,
                              const Vec3 &pointToViewer, float shininess) {
     // N = normal at point

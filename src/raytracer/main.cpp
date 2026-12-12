@@ -79,30 +79,44 @@ std::pair<float, float> solveQuadratic(float a, float b, float c) {
                                  std::max(root1, root2));
 }
 
-Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
+std::pair<Sphere *, float> closestIntersection(const Vec3 &O, const Vec3 &D,
+                                               float tMin, float tMax) {
   float tClosest = INFINITY;
-  const Sphere *sphereClosest = nullptr;
+  Sphere *sphereClosest = nullptr;
+
+  float a = dot(D, D);
 
   // find closest sphere that this ray intersects with the corresponding t value
   for (Sphere &s : spheres) {
-
-    float a = dot(D, D);
+    // float a = dot(D, D);
     float b = 2 * dot(O - s.centre, D);
     float c = dot(O - s.centre, O - s.centre) - (s.radius * s.radius);
 
     std::pair<float, float> roots = solveQuadratic(a, b, c);
 
-    // take the smaller root to compare
-    float root = roots.first;
-
-    // only consider if root within range [tMin, tMax)
-    if (root >= tMin && root < tMax) {
-      if (root < tClosest) {
-        tClosest = root;
+    // only consider roots within range [tMin, tMax). Use the smaller valid root
+    // to compare
+    if (roots.first >= tMin && roots.first < tMax) {
+      if (roots.first < tClosest) {
+        tClosest = roots.first;
+        sphereClosest = &s;
+      }
+    } else if (roots.second >= tMin && roots.second < tMax) {
+      if (roots.second < tClosest) {
+        tClosest = roots.second;
         sphereClosest = &s;
       }
     }
   }
+
+  return std::pair<Sphere *, float>(sphereClosest, tClosest);
+}
+
+Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
+  std::pair<Sphere *, float> closestSphereAndT =
+      closestIntersection(O, D, tMin, tMax);
+  const Sphere *sphereClosest = closestSphereAndT.first;
+  float tClosest = closestSphereAndT.second;
 
   // ray hits sphere, calculate color of point
   if (sphereClosest != nullptr) {
