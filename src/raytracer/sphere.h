@@ -2,14 +2,16 @@
 #include "../core/color.h"
 #include <cassert>
 
+inline constexpr float MATTE = -1.0f;
+
 struct Sphere {
 
     Vec3 centre;
     float radius;
     Color color;
 
-    // -1.0f if non-specular
-    float shininess;
+    // MATTE if non-specular
+    float shininess = MATTE;
     
     Sphere(const Vec3& centre, float radius, const Color& color, float shininess)
         : centre(centre), radius(radius), color(color), shininess((shininess)) {
@@ -17,7 +19,7 @@ struct Sphere {
         }
 
     Sphere(float x, float y, float z, float radius, const Color& color, float shininess)
-        : Sphere(Vec3(x, y, z), radius, color, shininess(shininess)) {}
+        : Sphere(Vec3(x, y, z), radius, color, shininess) {}
 
     Sphere(float x, float y, float z, float radius, int r, int g, int b, float shininess)
         : Sphere(Vec3(x, y, z), radius, Color(r, g, b), shininess) {}
