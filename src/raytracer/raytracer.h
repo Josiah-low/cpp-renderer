@@ -1,7 +1,6 @@
 #pragma once
-#include <utility>
-#include "../core/color.h"
 #include "scene.h"
+#include <utility>
 
 /**
  * Solves a quadratic equation in the form of ax^2 + bx + c = 0.
@@ -12,10 +11,20 @@
  */
 std::pair<float, float> solveQuadratic(float a, float b, float c);
 
-Color traceRay(const Scene &, const Vec3 &, const Vec3 &, float, float, int);
+// returns the color of the closest point seen along the ray (with start = O and
+// direction vector = D), within [tMin, tMax]. recursionDepth decreases until 0
+// means no more bounces. tMin and tMax are only in world-units when D is a unit
+// vector,
+Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
+               float tMax, int recursionDepth);
 
-// returns pointer to closest intersecting sphere and the corresponding t value,
-// given a ray and its t range. tMin and tMax are distances in world units ONLY
-// if D is a unit vector
-std::pair<const Sphere *, float>
-closestIntersection(const Scene &, const Vec3 &, const Vec3 &, float, float);
+// Finds the closest sphere hit by the ray O + t * D with t in [tMin, tMax).
+// Returns {pointer to that sphere, t}, or {nullptr, INFINITY} if nothing is hit.
+//
+// tMin and tMax are distances in world units ONLY if D is a unit vector, as for
+// shadow rays and reflected rays. Camera rays are not unit length, so for them
+// t = 1 is the viewport plane instead.
+std::pair<const Sphere *, float> closestIntersection(const Scene &scene,
+                                                     const Vec3 &O,
+                                                     const Vec3 &D, float tMin,
+                                                     float tMax);

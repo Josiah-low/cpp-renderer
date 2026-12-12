@@ -98,7 +98,7 @@ inline float dot(const Vec3 v1, const Vec3 v2) {
 
 inline float Vec3::length() const { return sqrtf(dot(*this, *this)); }
 
-// NOTE: assumes v and n are normalized
+// NOTE: assumes v and n are normalized, and
 // returns normalized reflected vector
 inline Vec3 reflect(const Vec3 &v, const Vec3 &n) {
   Vec3 vNormalized = v.normalized();
