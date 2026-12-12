@@ -1,3 +1,4 @@
+#pragma once
 #include "../core/vec3.h"
 #include "../core/color.h"
 #include <cassert>
