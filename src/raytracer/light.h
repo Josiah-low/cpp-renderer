@@ -1,6 +1,5 @@
 #pragma once
 #include "../core/vec3.h"
-#include "sphere.h"
 #include <cassert>
 #include <cmath>
 
@@ -55,29 +54,43 @@ struct PointLight : public Light {
     Vec3 L = pointToLight.normalized();
 
     /* Diffuse calculation */
-    // N•L
+
+    // N•L, clamped to >= 0
     float diffuseScaleFactor = std::max(dot(N, L), 0.0f);
+
+    // if hitting backface, no diffuse or specular contribution from this light
+    if (diffuseScaleFactor == 0.0f) {
+      return Vec3(0.0f, 0.0f, 0.0f);
+    }
+
     // light color * N•L
     Vec3 diffuseLight = this->color * diffuseScaleFactor;
 
     /* Specular calculation */
+
     Vec3 specularLight(0.0f, 0.0f, 0.0f);
+
     if (shininess > 0.0f) {
       // only add specular lighting if sphere is not matte
+
       // reflectedRay = 2(N•L)N - L
       Vec3 reflectedRay =
-          2 * dot(pointNormal.normalized(), pointToLight.normalized()) * N - L;
+          2 * diffuseScaleFactor * N - L;
+
       // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
       Vec3 R = reflectedRay.normalized();
+
       // V = point to viewer, normalized
       Vec3 V = pointToViewer.normalized();
-      // (R•V)^n
-      float specularScaleFactor = std::pow((dot(R, V)), shininess);
+
+      // R•V, clamped to >= 0
+      float RdotV = std::max(dot(R, V), 0.0f);
+      float specularScaleFactor = std::pow(RdotV, shininess);
       specularLight = this->color * specularScaleFactor;
     }
 
     return diffuseLight + specularLight;
-  };
+  }
 };
 
 struct DirectionalLight : public Light {
@@ -108,27 +121,41 @@ struct DirectionalLight : public Light {
     Vec3 L = pointToLight.normalized();
 
     /* Diffuse calculation */
-    // N•L
+
+    // N•L, clamped to >= 0
     float diffuseScaleFactor = std::max(dot(N, L), 0.0f);
+
+    // if hitting backface, no diffuse or specular contribution from this light
+    if (diffuseScaleFactor == 0.0f) {
+      return Vec3(0.0f, 0.0f, 0.0f);
+    }
+
     // light color * N•L
     Vec3 diffuseLight = this->color * diffuseScaleFactor;
 
     /* Specular calculation */
+
     Vec3 specularLight(0.0f, 0.0f, 0.0f);
-    if (shininess != MATTE) {
+
+    if (shininess > 0.0f) {
       // only add specular lighting if sphere is not matte
+
       // reflectedRay = 2(N•L)N - L
       Vec3 reflectedRay =
-          2 * dot(pointNormal.normalized(), pointToLight.normalized()) * N - L;
+          2 * diffuseScaleFactor * N - L;
+
       // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
       Vec3 R = reflectedRay.normalized();
+
       // V = point to viewer, normalized
       Vec3 V = pointToViewer.normalized();
-      // (R•V)^n
-      float specularScaleFactor = std::pow((dot(R, V)), shininess);
+
+      // R•V, clamped to >= 0
+      float RdotV = std::max(dot(R, V), 0.0f);
+      float specularScaleFactor = std::pow(RdotV, shininess);
       specularLight = this->color * specularScaleFactor;
     }
 
     return diffuseLight + specularLight;
-  };
+  }
 };

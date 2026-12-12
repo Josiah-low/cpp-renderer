@@ -13,11 +13,11 @@ const Color BACKGROUND_COLOR(255, 255, 255);
 
 Color traceRay(const Vec3 &v1, const Vec3 &v2, float tMin, float tMax);
 
-Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, -1.0f);
-Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, -1.0f);
-Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, -1.0f);
-Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, -1.0f);
-Sphere s5 = Sphere(0.0f, -5001.0f, 2.0f, 5000.0f, 255, 255, 5, -1.0f);
+Sphere s1 = Sphere(0.0f, 2.0f, 5.0f, 0.5f, 255, 150, 40, 1.0f);
+Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, 30.0f);
+Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 10.0f);
+Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, 1000.0f);
+Sphere s5 = Sphere(0.0f, -5001.0f, 2.0f, 5000.0f, 255, 255, 5, 100.0f);
 Sphere spheres[5] = {s1, s2, s3, s4, s5};
 
 // single ambient light defined explicitly here
@@ -25,7 +25,7 @@ const Vec3 ambientLight(0.2f, 0.0f, 0.0f);
 PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 1.0f, 1.0f, 0.0f);
 PointLight q2 = PointLight(0.6f, 0.0f, 0.5f, -5.0f, 0.0f, 4.0f);
 DirectionalLight q3 = DirectionalLight(0.5, 0.3f, 0.0f, 0.0f, 0.0f, -1.0f);
-DirectionalLight q4 = DirectionalLight(100.0, 100.0f, 100.0f, -1.0f, -1.0f, 1.0f);
+DirectionalLight q4 = DirectionalLight(0.5f, 0.2f, 0.0f, -1.0f, -1.0f, 1.0f);
 std::vector<std::unique_ptr<Light>> lights;
 
 int main() {
@@ -34,12 +34,13 @@ int main() {
   lights.push_back(std::make_unique<DirectionalLight>(q3));
   lights.push_back(std::make_unique<DirectionalLight>(q4));
 
-  Camera camera(1.0f, 1.0f, 1.0f);
+  Camera camera;
   Canvas canvas(500, 500);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
+      Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
       Color pixelColor =
-          traceRay(ORIGIN, camera.canvasToViewport(canvas, x, y), 1, INFINITY);
+          traceRay(camera.position, pixelCoordsInWorldSpace, 1, INFINITY);
       canvas.putPixel(x, y, pixelColor);
     }
   }
@@ -102,19 +103,22 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax) {
 
   // ray hits sphere, calculate color of point
   if (sphereClosest != nullptr) {
-    // P
+    // P unnormalized
     Vec3 pointPosition = O + tClosest * D;
-    // N
+    // N unnormalized
     Vec3 pointNormal = pointPosition - sphereClosest->centre;
-
+    // V unnormalized
+    Vec3 pointToViewer = O - pointPosition;
     // add ambient light color first
     Vec3 accumulatedLightColor = ambientLight;
 
     for (const auto &q : lights) {
       // accumulate the light colors by adding each light's intensity (light
       // color * N•L)
-      accumulatedLightColor = accumulatedLightColor +
-                              q->computeLighting(pointPosition, pointNormal);
+      accumulatedLightColor =
+          accumulatedLightColor + q->computeLighting(pointPosition, pointNormal,
+                                                     pointToViewer,
+                                                     sphereClosest->shininess);
     }
 
     // multiply accumulated light color with the sphere's color
