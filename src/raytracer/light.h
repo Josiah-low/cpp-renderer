@@ -8,9 +8,9 @@
 inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX = INFINITY;
 inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
-// contains information pertaining to the relationship between a point and this light,
-// namely the normalized direction from point to light (L), and the distance
-// between point and light
+// contains information pertaining to the relationship between a point and this
+// light, namely direction (L): nomalized vector from point to light L, and
+// distance: distance between point and light
 struct PointToLightInfo {
   Vec3 direction; // normalized
   float distance;
@@ -36,15 +36,6 @@ struct Light {
   explicit Light(const Vec3 &color) : color(color) {}
 
   virtual ~Light() {}
-
-  // returns the vector from a given point to this light (unnormalized for
-  // PointLight)
-  virtual Vec3 pointToLight(const Vec3 &pointPosition) const = 0;
-
-  // returns the tMax value for shadow ray intersection computation
-  // distance from position to light for PointLight, INFINITY for
-  // DirectionalLight
-  virtual float shadowRayTMax(float pointToLightLength) const = 0;
 
   virtual const PointToLightInfo
   pointToLightInfo(const Vec3 &pointPosition) const = 0;
@@ -105,16 +96,10 @@ struct PointLight : public Light {
 
   ~PointLight() override{};
 
-  // returns UNNORMALIZED L
-  Vec3 pointToLight(const Vec3 &pointPosition) const override {
-    return this->position - pointPosition;
-  }
-
-  float shadowRayTMax(float pointToLightLength) const override {
-    return pointToLightLength;
-  }
-
-  const PointToLightInfo pointToLightInfo(const Vec3 &pointPosition) const {
+  // for PointLight, direction (L): normalized vector from point to light,
+  // distance: distance from point to light
+  const PointToLightInfo
+  pointToLightInfo(const Vec3 &pointPosition) const override {
     Vec3 pointToLight = this->position - pointPosition;
     Vec3 direction = pointToLight.normalized();
     float distance = pointToLight.length();
@@ -143,12 +128,10 @@ struct DirectionalLight : public Light {
 
   ~DirectionalLight() override{};
 
-  // returns NORMALIZED L = NEGATIVE this->direction
-  Vec3 pointToLight(const Vec3 & /*pointPosition*/) const override {
-    return -this->direction;
-  }
-
-  float shadowRayTMax(float /*pointToLightLength*/) const override {
-    return DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX;
-  }
+  // for DirectionalLight, for every point, direction (L): NEGATIVE of
+  // this->direction, and distance: INFINITY
+  const PointToLightInfo
+  pointToLightInfo(const Vec3 & /*pointPosition*/) const override {
+    return PointToLightInfo(-this->direction, INFINITY);
+  };
 };

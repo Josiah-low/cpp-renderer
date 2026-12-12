@@ -43,7 +43,7 @@ int main() {
   lights.push_back(std::make_unique<PointLight>(q5));
 
   Camera camera;
-  Canvas canvas(2048, 2048);
+  Canvas canvas(50, 50);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
@@ -147,14 +147,15 @@ Color traceRay(const Vec3 &O, const Vec3 &D, float tMin, float tMax,
     // accumulate the light colors by adding each light's intensity (light
     // color * N•L)
     for (const auto &q : lights) {
-      // L unnormalized
-      Vec3 pointToLight = q->pointToLight(pointPosition);
+      PointToLightInfo pointToLightInfo = q->pointToLightInfo(pointPosition);
       // L (normalized)
-      Vec3 L = pointToLight.normalized();
+      Vec3 L = pointToLightInfo.direction;
+      // |distance from point to light|
+      float dist = pointToLightInfo.distance;
 
       // test for shadows
       std::pair<Sphere *, float> shadowRayIntersection = closestIntersection(
-          pointPosition, L, SHADOW_RAY_T_MIN, q->shadowRayTMax(pointToLight.length()));
+          pointPosition, L, SHADOW_RAY_T_MIN, dist);
 
       // only if no object blocking shadow ray, this light contributes to the
       // point's color
