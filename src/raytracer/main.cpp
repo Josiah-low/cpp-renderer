@@ -18,24 +18,27 @@ Sphere s2 = Sphere(-1.0f, -1.0f, 3.0f, 1.0f, 40, 80, 40, 30.0f);
 Sphere s3 = Sphere(2.0f, 2.0f, 8.0f, 2.0f, 40, 255, 255, 10.0f);
 Sphere s4 = Sphere(2.0f, 2.0f, -1.0f, 2.0f, 100, 40, 255, 1000.0f);
 Sphere s5 = Sphere(0.0f, -5001.0f, 2.0f, 5000.0f, 255, 255, 5, 100.0f);
-Sphere spheres[5] = {s1, s2, s3, s4, s5};
+Sphere s6 = Sphere(0.0f, 0.0f, 2.0f, 0.1f, 255, 255, 255, 100.0f);
+Sphere spheres[6] = {s1, s2, s3, s4, s5, s6};
 
 // single ambient light defined explicitly here
 const Vec3 ambientLight(0.2f, 0.0f, 0.0f);
-PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 1.0f, 1.0f, 0.0f);
-PointLight q2 = PointLight(0.6f, 0.0f, 0.5f, -5.0f, 0.0f, 4.0f);
-DirectionalLight q3 = DirectionalLight(0.5, 0.3f, 0.0f, 0.0f, 0.0f, -1.0f);
-DirectionalLight q4 = DirectionalLight(0.5f, 0.2f, 0.0f, -1.0f, -1.0f, 1.0f);
+// PointLight q1 = PointLight(0.4f, 0.4f, 0.4f, 1.0f, 1.0f, 0.0f);
+// PointLight q2 = PointLight(0.6f, 0.0f, 0.5f, -5.0f, 0.0f, 4.0f);
+// DirectionalLight q3 = DirectionalLight(0.5, 0.3f, 0.0f, 0.0f, 0.0f, -1.0f);
+// DirectionalLight q4 = DirectionalLight(0.5f, 0.2f, 0.0f, -1.0f, -1.0f, 1.0f);
+PointLight q5 = PointLight(0.6f, 0.6f, 0.5f, 0.0f, 0.0f, 1.0f);
 std::vector<std::unique_ptr<Light>> lights;
 
 int main() {
-  lights.push_back(std::make_unique<PointLight>(q1));
-  lights.push_back(std::make_unique<PointLight>(q2));
-  lights.push_back(std::make_unique<DirectionalLight>(q3));
-  lights.push_back(std::make_unique<DirectionalLight>(q4));
+  // lights.push_back(std::make_unique<PointLight>(q1));
+  // lights.push_back(std::make_unique<PointLight>(q2));
+  // lights.push_back(std::make_unique<DirectionalLight>(q3));
+  // lights.push_back(std::make_unique<DirectionalLight>(q4));
+  lights.push_back(std::make_unique<PointLight>(q5));
 
   Camera camera;
-  Canvas canvas(500, 500);
+  Canvas canvas(1024, 1024);
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
       Vec3 pixelCoordsInWorldSpace = camera.canvasToViewport(canvas, x, y);
