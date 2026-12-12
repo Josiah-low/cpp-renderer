@@ -27,9 +27,10 @@ struct Light {
   virtual ~Light() {}
 
   // returns the vector from a given point to this light (unnormalized)
-  virtual const Vec3 pointToLight(const Vec3 &pointPosition) = 0;
+  virtual Vec3 pointToLight(const Vec3 &pointPosition) = 0;
 
   // returns the tMax value for shadow ray intersection computation
+  // 1.0f for PointLight, INFINITY for DirectionalLight
   virtual float shadowRayTMax() const = 0;
 
   // computes this light's diffuse + specular contribution to a point
@@ -98,41 +99,40 @@ struct PointLight : public Light {
   ~PointLight() override{};
 
   // returns UNNORMALIZED L
-  const Vec3 pointToLight(const Vec3 &pointPosition) override {
+  Vec3 pointToLight(const Vec3 &pointPosition) override {
     return this->position - pointPosition;
   }
 
-  virtual float shadowRayTMax() const override {
-    return POINT_LIGHT_SHADOW_RAY_T_MAX;
-  }
+  float shadowRayTMax() const override { return POINT_LIGHT_SHADOW_RAY_T_MAX; }
 };
 
 struct DirectionalLight : public Light {
   Vec3 direction;
 
+  // the specified directional vector is normalized by this constructor
   DirectionalLight(float x, float y, float z, float r, float g, float b)
-      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z)) {
+      : Light(Vec3(r, g, b)), direction(Vec3(x, y, z).normalized()) {
     assert(!(x == 0 && y == 0 && z == 0));
   }
 
   DirectionalLight(float x, float y, float z, const Vec3 &color)
-      : DirectionalLight(color.x, color.y, color.z, x, y, z) {}
+      : DirectionalLight(x, y, z, color.x, color.y, color.z) {}
 
   DirectionalLight(const Vec3 &direction, const Vec3 &color)
-      : DirectionalLight(color.x, color.y, color.z, direction.x, direction.y,
-                         direction.z) {}
+      : DirectionalLight(direction.x, direction.y, direction.z, color.x,
+                         color.y, color.z) {}
 
   DirectionalLight(const Vec3 &direction, float r, float g, float b)
-      : DirectionalLight(r, g, b, direction.x, direction.y, direction.z) {}
+      : DirectionalLight(direction.x, direction.y, direction.z, r, g, b) {}
 
   ~DirectionalLight() override{};
 
-  // returns UNNORMALIZED L = NEGATIVE this->direction
-  const Vec3 pointToLight(const Vec3 & /*pointPosition*/) override {
+  // returns NORMALIZED L = NEGATIVE this->direction
+  Vec3 pointToLight(const Vec3 & /*pointPosition*/) override {
     return -this->direction;
   }
 
-  virtual float shadowRayTMax() const override {
+  float shadowRayTMax() const override {
     return DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX;
   }
 };
