@@ -80,6 +80,11 @@ inline Vec3 operator/(const Vec3 v1, const Vec3 v2) {
   return Vec3(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
 }
 
+// divides vector by a scalar
+inline Vec3 operator/(const Vec3 v1, float factor) {
+  return Vec3(v1.x / factor, v1.y / factor, v1.z / factor);
+}
+
 inline Vec3 cross(const Vec3 v1, const Vec3 v2) {
   float x = v1.y * v2.z - v1.z * v2.y;
   float y = v1.z * v2.x - v1.x * v2.z;
@@ -96,8 +101,8 @@ inline float Vec3::length() const { return sqrtf(dot(*this, *this)); }
 // Note: takes v to be the direction from point to viewer, not viewer to point
 // v and n may be unnormalized
 // returns normalized reflected vector
-inline Vec3 reflect(const Vec3 & v, const Vec3& n) {
-    Vec3 vNormalized = v.normalized();
-    Vec3 nNormalized = n.normalized();
-    return 2 * dot(nNormalized, vNormalized) * nNormalized - vNormalized; 
+inline Vec3 reflect(const Vec3 &v, const Vec3 &n) {
+  Vec3 vNormalized = v.normalized();
+  Vec3 nNormalized = n.normalized();
+  return 2 * dot(nNormalized, vNormalized) * nNormalized - vNormalized;
 }
