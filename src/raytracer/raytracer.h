@@ -1,6 +1,13 @@
 #pragma once
+
+#include "core/color.h"
+#include "core/vec3.h"
+#include "raytracer/sphere.h"
 #include "scene.h"
 #include <utility>
+
+// max number of ray bounces after initial hit with object
+inline constexpr int RECURSION_MAX_DEPTH = 3;
 
 /**
  * Solves a quadratic equation in the form of ax^2 + bx + c = 0.

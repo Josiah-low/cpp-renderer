@@ -6,17 +6,10 @@
 #include "raytracer.h"
 #include "scene.h"
 #include "sphere.h"
+
 #include <cmath>
 #include <memory>
 #include <vector>
-
-inline constexpr int RECURSION_MAX_DEPTH = 3;
-
-// in world units (valid as the ray direction used with this is unit length)
-inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
-
-// in world units (valid as the ray direction used with this is unit length)
-inline constexpr float REFLECTED_RAY_T_MIN = 0.001f;
 
 // build demo scene with 6 spheres, 2 directional lights, 1 point light, and
 // default ambient light and background color

@@ -1,6 +1,8 @@
 #pragma once
+
 #include "../core/color.h"
 #include "../core/vec3.h"
+
 #include <cassert>
 
 inline constexpr float MATTE = -1.0f;

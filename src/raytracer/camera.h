@@ -1,4 +1,5 @@
 #pragma once
+
 #include "core/canvas.h"
 #include "core/vec3.h"
 #include <cerrno>

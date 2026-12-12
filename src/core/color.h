@@ -1,4 +1,5 @@
 #pragma once
+
 #include "core/vec3.h"
 #include <algorithm>
 #include <cmath>

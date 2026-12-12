@@ -1,7 +1,10 @@
 #pragma once
+
 #include "../core/color.h"
+#include "core/vec3.h"
 #include "light.h"
 #include "sphere.h"
+
 #include <cassert>
 #include <memory>
 #include <vector>
