@@ -8,6 +8,17 @@
 inline constexpr float DIRECTIONAL_LIGHT_SHADOW_RAY_T_MAX = INFINITY;
 inline constexpr float SHADOW_RAY_T_MIN = 0.001f;
 
+// contains information pertaining to the relationship between a point and this light,
+// namely the normalized direction from point to light (L), and the distance
+// between point and light
+struct PointToLightInfo {
+  Vec3 direction; // normalized
+  float distance;
+
+  PointToLightInfo(Vec3 direction, float distance)
+      : direction(direction), distance(distance) {}
+};
+
 // only for Point and Directional lights, ambient light is specified as a Vec3
 // explicitly in the scene
 struct Light {
@@ -26,12 +37,17 @@ struct Light {
 
   virtual ~Light() {}
 
-  // returns the vector from a given point to this light (unnormalized for PointLight)
+  // returns the vector from a given point to this light (unnormalized for
+  // PointLight)
   virtual Vec3 pointToLight(const Vec3 &pointPosition) const = 0;
 
   // returns the tMax value for shadow ray intersection computation
-  // 1.0f for PointLight, INFINITY for DirectionalLight
+  // distance from position to light for PointLight, INFINITY for
+  // DirectionalLight
   virtual float shadowRayTMax(float pointToLightLength) const = 0;
+
+  virtual const PointToLightInfo
+  pointToLightInfo(const Vec3 &pointPosition) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
   Vec3 const computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
@@ -94,7 +110,16 @@ struct PointLight : public Light {
     return this->position - pointPosition;
   }
 
-  float shadowRayTMax(float pointToLightLength) const override { return pointToLightLength; }
+  float shadowRayTMax(float pointToLightLength) const override {
+    return pointToLightLength;
+  }
+
+  const PointToLightInfo pointToLightInfo(const Vec3 &pointPosition) const {
+    Vec3 pointToLight = this->position - pointPosition;
+    Vec3 direction = pointToLight.normalized();
+    float distance = pointToLight.length();
+    return PointToLightInfo(direction, distance);
+  };
 };
 
 struct DirectionalLight : public Light {
