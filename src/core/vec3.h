@@ -92,3 +92,12 @@ inline float dot(const Vec3 v1, const Vec3 v2) {
 }
 
 inline float Vec3::length() const { return sqrtf(dot(*this, *this)); }
+
+// Note: takes v to be the direction from point to viewer, not viewer to point
+// v and n may be unnormalized
+// returns normalized reflected vector
+inline Vec3 reflect(const Vec3 & v, const Vec3& n) {
+    Vec3 vNormalized = v.normalized();
+    Vec3 nNormalized = n.normalized();
+    return 2 * dot(nNormalized, vNormalized) * nNormalized - vNormalized; 
+}
