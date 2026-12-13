@@ -32,38 +32,35 @@ struct Light {
   virtual PointToLightInfo sampleFrom(const Vec3 &pointPosition) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
-  Vec3 computeLighting(const Vec3 &N, const Vec3 &L, const Vec3 &V,
-                       float shininess) const {
+  Vec3 computeLighting(const Vec3 &N, const Vec3 &L, float N_dot_L,
+                       const Vec3 &V, float n) const {
     /* Diffuse calculation */
 
-    // N•L, clamped to >= 0
-    float diffuseScaleFactor = std::max(dot(N, L), 0.0f);
-
-    // if hitting backface, no diffuse or specular contribution from this light
-    if (diffuseScaleFactor == 0.0f) {
-      return Vec3(0.0f, 0.0f, 0.0f);
-    }
+    // make sure N•L > 0 (means light is hitting front face). the N•L condition
+    // check in traceRay() should already enforce this
+    assert(N_dot_L > 0.0f);
 
     // light color * N•L
-    Vec3 diffuseLight = this->color * diffuseScaleFactor;
+    Vec3 diffuseLight = this->color * N_dot_L;
 
     /* Specular calculation */
 
     Vec3 specularLight(0.0f, 0.0f, 0.0f);
 
-    if (shininess > 0.0f) {
+    if (n > 0.0f) {
       // only add specular lighting if sphere is not matte
 
-      // reflectedRay = 2(N•L)N - L
-      Vec3 reflectedRay = 2 * diffuseScaleFactor * N - L;
-
-      // R = refelcted ray, normalized = (2(N•L)N - L).normalized()
-      Vec3 R = reflectedRay.normalized();
+      // reflected ray R = 2(N•L)N - L
+      // R is automatically normalized because N and L are unit vectors
+      Vec3 R = 2 * N_dot_L * N - L;
 
       // R•V, clamped to >= 0
-      float RdotV = std::max(dot(R, V), 0.0f);
-      float specularScaleFactor = std::pow(RdotV, shininess);
-      specularLight = this->color * specularScaleFactor;
+      float R_dot_V = std::max(dot(R, V), 0.0f);
+      // (clamped R•V)^n
+      float R_dot_V_pow_n = std::pow(R_dot_V, n);
+
+      // light color * (clamped R•V)^n
+      specularLight = this->color * R_dot_V_pow_n;
     }
 
     return diffuseLight + specularLight;

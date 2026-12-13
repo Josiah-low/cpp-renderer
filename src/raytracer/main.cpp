@@ -7,9 +7,6 @@
 
 #include <cmath>
 
-// build demo scene with 6 spheres, 2 directional lights, 1 point light, and
-// default ambient light and background color
-
 int main() {
   Scene scene = buildDemoScene();
   Camera camera;
@@ -17,7 +14,7 @@ int main() {
   // camera.viewportW = 2.0f;
   // camera.viewportD = 0.5f;
   // Canvas canvas(2048, 1024);
-  Canvas canvas(512, 512);
+  Canvas canvas(2048, 2048);
 
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {

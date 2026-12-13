@@ -83,7 +83,7 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
   const Sphere *sphereClosest = closestSphereAndT.first;
   float tClosest = closestSphereAndT.second;
 
-  // ray hits sphere, calculate color of point
+  // ray hits a sphere, calculate color of that point
   if (sphereClosest != nullptr) {
     // P (unnormalized, as it is a position vector)
     Vec3 pointPosition = O + tClosest * D;
@@ -110,16 +110,22 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       // |distance from point to light|
       float dist = pointToLightInfo.distance;
 
+      // skip this light if it's hitting the backface (i.e. when N•L <= 0)
+      float N_dot_L = dot(N, L);
+      if (N_dot_L <= 0.0f) {
+        continue;
+      }
+
       // test for shadows
       std::pair<const Sphere *, float> shadowRayIntersection =
           closestIntersection(scene, pointPosition, L, SHADOW_RAY_T_MIN, dist);
 
       // only if no object blocking shadow ray, this light contributes to the
-      // point's color
+      // point's color. Otherwise, skip this light.
       if (shadowRayIntersection.first == nullptr) {
         accumulatedLightColor =
             accumulatedLightColor +
-            q->computeLighting(N, L, V, sphereClosest->shininess);
+            q->computeLighting(N, L, N_dot_L, V, sphereClosest->shininess);
       }
     }
 
