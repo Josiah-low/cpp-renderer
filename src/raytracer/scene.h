@@ -29,6 +29,8 @@ struct Scene {
   }
 };
 
+// build demo scene with 6 spheres, 2 directional lights, 1 point light, and
+// default ambient light and background color
 inline Scene buildDemoScene() {
   Scene scene;
 

@@ -14,6 +14,9 @@ int main() {
   Scene scene = buildDemoScene();
   Camera camera;
   // camera.position = Vec3(-0.5f, -0.5f, 1.5f); // testing if changing camera position works
+  // camera.viewportW = 2.0f;
+  // camera.viewportD = 0.5f;
+  // Canvas canvas(2048, 1024);
   Canvas canvas(512, 512);
 
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
