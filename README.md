@@ -1,0 +1,125 @@
+# C++ Raytracer and Rasterizer
+
+A software renderer built from scratch in C++ without any external graphic libraries.
+Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
+
+![Hero render](docs/images/thumbnail.png)
+
+## Features
+
+### Raytracer
+- Scenes with multiple spheres, each with a color, shininess and reflectivity
+- Ambient light, point lights and directional lights, all with adjustable color
+- Phong illumination: ambient, diffuse and specular terms
+- Hard shadows, using shadow-ray intersection tests
+- Recursive reflections with a maximum recursion depth
+- Adjustable viewport (width, height and distance from the camera) and canvas size
+- Adjustable camera position (rotation is not supported yet)
+
+### Rasterizer
+**Work in progress**
+
+## Gallery
+**Work in progress**
+
+## Build and Run
+
+**Requirements**
+
+- C++20 compiler (developed with GCC 13 on Ubuntu 24.04 under WSL2)
+- CMake 3.21 or newer
+- Ninja (for build presets)
+
+On Ubuntu or Debian:
+
+```bash
+sudo apt install build-essential cmake ninja-build
+```
+
+**Build and render**
+
+```bash
+git clone https://github.com/Josiah-low/cpp-renderer.git
+cd renderer
+./run.sh
+```
+
+`run.sh` configures and builds a Release build, then runs the raytracer. The image is written to `out.ppm` in the project root. 
+
+**Viewing the output**
+
+The renderer outputs PPM files. I recommend using either a PPM viewer extension for VS Code, or just opening them with GIMP.
+
+**Debug build**
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+./build/debug/raytracer
+```
+
+The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. The release build compiles asserts out.
+
+## Project Structure
+
+```
+.
+├── CMakeLists.txt          build configuration
+├── CMakePresets.json       debug and release presets
+├── run.sh                  configures, builds and runs the raytracer
+├── docs/images/            renders used for this README
+└── src/
+    ├── core/               shared maths and image code
+    │   ├── vec3.h          3D vector and operations
+    │   ├── color.h         0-255 color type and operations
+    │   └── canvas.h        pixel buffer, putPixel, PPM output
+    └── raytracer/
+        ├── main.cpp        builds the scene and loops over pixels
+        ├── raytracer.h     declarations for tracing a ray
+        ├── raytracer.cpp   functions for tracing a ray: intersection, lighting, shadows, reflections
+        ├── scene.h         spheres, lights, ambient light, background
+        ├── camera.h        viewport and canvas-to-viewport conversion
+        ├── sphere.h        sphere geometry and material properties
+        └── light.h         point and directional lights with color property and 
+                            function for computing light's color contribution to a specified point
+```
+## Design Decisions
+ 
+### Light color is three floats stored as a `Vec3`, not the 0-255 `Color` type
+ 
+Surface colors are 0-255 integers (`Color`), but light colors are stored as a `Vec3` of non-negative floats. (The book treats intensity as a single number, so this extends it to per-channel color). This prevents the multiplication of 0-255 `Color` channel values, which would clamp nearly everything to white. Lights are instead summed first and applied to the surface color once, which also allows for colored lights rather than the single value intensity lights that Gabriel Gambetta's book implements. The cost is a conversion between the two types at the end of shading.
+ 
+### Polymorphic point and directional lights, with ambient light as a plain `Vec3`
+ 
+`PointLight` and `DirectionalLight` are child structs that extend `Light`, and both override the method `pointToSurfaceInfo()` that returns the direction and distance from a given point. Ambient light has no position or direction, so it has no meaningful answer to that method, so making it a child of `Light` would not be ideal. It is a single `Vec3` in the scene instead, and its effect on a point's color is computed directly inside traceRay(). This also prevents users from adding multiple ambient lights to the scene, since there should only be one, unlike point and directional lights. 
+ 
+### Epsilons are in world units
+ 
+The book's pseudocode traces shadow rays along an unnormalized direction vector to a point light, with `tMax = 1`. Here, shadow rays and reflected rays use unit-length directions, so their `tMin` values are real distances, and a point light's shadow `tMax` is its actual distance from the point. This ensures that the specified epsilons for shadow rays and reflected rays are independent of the length of their direction vectors, allowing for more predictable intersection testing behavior. Camera rays are not normalized, so `t = 1` there intersects the viewport plane.
+
+### Reflections blend instead of add
+ 
+The final pixel color is `(1 - r) * localColor + r * reflectedColor` (with 0 <= r <= 1), so a reflective surface won't be brighter than its inputs. Recursion stops at a maximum depth or when a surface's r = 0.
+ 
+### Scene is passed by `const` reference
+ 
+Spheres, lights, ambient light and the background color live in one `Scene` struct instead of global variables, so that tracing functions all read from the same unmodified scene and have no hidden dependencies.
+
+## Performance
+**Work in progress**
+
+## Status and Roadmap
+ 
+**Now (raytracer):**
+ 
+- [ ] Attenuate point lights with distance (distance does not currently affect light intensities)
+- [ ] Split single color property into ambient, diffuse and specular material properties
+- [ ] Camera rotation
+ 
+**Potential future stretch goals:** more primitives (planes, triangles), transparency and refraction, texture mapping, a BVH for faster intersection testing, implementation for loading .obj objects, smooth shading.
+
+**Next (rasterizer):** rasterizer (lines, filled and shaded triangles, projection).
+
+## Credits
+
+- [*Computer Graphics from Scratch*](https://gabrielgambetta.com/computer-graphics-from-scratch/) by Gabriel Gambetta
