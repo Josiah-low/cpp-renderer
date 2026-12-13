@@ -40,7 +40,7 @@ sudo apt install build-essential cmake ninja-build
 
 ```bash
 git clone https://github.com/Josiah-low/cpp-renderer.git
-cd renderer
+cd cpp-renderer
 ./run.sh
 ```
 
