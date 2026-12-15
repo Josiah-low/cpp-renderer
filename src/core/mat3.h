@@ -5,7 +5,6 @@
 #include <cassert>
 #include <cmath>
 #include <numbers>
-#include <iostream>
 
 struct Mat3 {
   float m[3][3]{};
@@ -22,13 +21,6 @@ inline const Mat3 IDENTITY_MAT_3{
     0.0f, 1.0f, 0.0f,
     0.0f, 0.0f, 1.0f
 };
-
-std::ostream& operator<<(std::ostream& os, const Mat3 &m) {
-    os << "{ " << m.m[0][0] << ' ' << m.m[0][1] << ' ' << m.m[0][2] << '\n';
-    os << "{ " << m.m[1][0] << ' ' << m.m[1][1] << ' ' << m.m[1][2] << '\n';
-    os << "{ " << m.m[2][0] << ' ' << m.m[2][1] << ' ' << m.m[2][2] << '\n';
-    return os; 
-}
 
 inline constexpr float toRadians(float degrees) {
     return (degrees / 180.0f) * std::numbers::pi_v<float>;
