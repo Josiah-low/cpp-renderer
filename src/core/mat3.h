@@ -1,8 +1,10 @@
 #pragma once
 
 #include "core/vec3.h"
+
 #include <cassert>
 #include <cmath>
+#include <numbers>
 
 struct Mat3 {
   float m[3][3];
@@ -19,28 +21,36 @@ struct Mat3 {
     this->m[2][1] = m21;
     this->m[2][2] = m22;
   }
+
+  Mat3() { Mat3(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f); }
 };
 
 inline const Mat3 IDENTITY_MAT_3 =
     Mat3(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
 inline Mat3 getRotXMat3(float theta) {
-  return Mat3(1.0f, 0.0f, 0.0f, 0.0f, cosf(theta), -sinf(theta), 0.0f,
-              sinf(theta), cosf(theta));
+  float thetaInRadians = (theta / 180.0f) * std::numbers::pi_v<float>;
+  return Mat3(1.0f, 0.0f, 0.0f, 0.0f, cosf(thetaInRadians),
+              -sinf(thetaInRadians), 0.0f, sinf(thetaInRadians),
+              cosf(thetaInRadians));
 }
 
 inline Mat3 getRotYMat3(float theta) {
-  return Mat3(cosf(theta), 0.0f, sinf(theta), 0.0f, 1.0f, 0.0f, -sinf(theta),
-              0.0f, cosf(theta));
+  float thetaInRadians = (theta / 180.0f) * std::numbers::pi_v<float>;
+  return Mat3(cosf(thetaInRadians), 0.0f, sinf(thetaInRadians), 0.0f, 1.0f,
+              0.0f, -sinf(thetaInRadians), 0.0f, cosf(thetaInRadians));
 }
 
 inline Mat3 getRotZMat3(float theta) {
-  return Mat3(cosf(theta), -sinf(theta), 0.0f, sinf(theta), cosf(theta), 0.0f,
-              0.0f, 0.0f, 1.0f);
+  float thetaInRadians = (theta / 180.0f) * std::numbers::pi_v<float>;
+
+  return Mat3(cosf(thetaInRadians), -sinf(thetaInRadians), 0.0f,
+              sinf(thetaInRadians), cosf(thetaInRadians), 0.0f, 0.0f, 0.0f,
+              1.0f);
 }
 
 inline Mat3 operator+(const Mat3 &first, const Mat3 &second) {
-  Mat3 result(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  Mat3 result;
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       result.m[i][j] = first.m[i][j] + second.m[i][j];
@@ -50,7 +60,7 @@ inline Mat3 operator+(const Mat3 &first, const Mat3 &second) {
 }
 
 inline Mat3 operator-(const Mat3 &first, const Mat3 &second) {
-  Mat3 result(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  Mat3 result;
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       result.m[i][j] = first.m[i][j] - second.m[i][j];
@@ -60,7 +70,7 @@ inline Mat3 operator-(const Mat3 &first, const Mat3 &second) {
 }
 
 inline Mat3 operator*(const Mat3 &first, const Mat3 &second) {
-  Mat3 result(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  Mat3 result;
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       result.m[i][j] = first.m[i][0] * second.m[0][j] +
@@ -72,7 +82,7 @@ inline Mat3 operator*(const Mat3 &first, const Mat3 &second) {
 }
 
 inline Mat3 operator*(float scaleFactor, const Mat3 &mat) {
-  Mat3 result(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  Mat3 result;
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       result.m[i][j] = scaleFactor * mat.m[i][j];
@@ -87,6 +97,7 @@ inline Mat3 operator*(const Mat3 &mat, float scaleFactor) {
 
 // get rotation matrix for rotation about vector (x, y, z) by theta degrees
 inline Mat3 getRotationMat3(float x, float y, float z, float theta) {
+  float thetaInRadians = (theta / 180.0f) * std::numbers::pi_v<float>;
   Vec3 normalized = Vec3(x, y, z).normalized();
   float ux = normalized.x;
   float uy = normalized.y;
@@ -94,7 +105,8 @@ inline Mat3 getRotationMat3(float x, float y, float z, float theta) {
   // skew-symmetric matrix K
   Mat3 K = Mat3(0.0f, -uz, uy, uz, 0, -ux, -uy, ux, 0);
   // rodrigues' rotation formula
-  Mat3 R = IDENTITY_MAT_3 + (sinf(theta) * K) + ((1 - cosf(theta)) * (K * K));
+  Mat3 R = IDENTITY_MAT_3 + (sinf(thetaInRadians) * K) +
+           ((1 - cosf(thetaInRadians)) * (K * K));
   return R;
 }
 
