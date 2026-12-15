@@ -137,6 +137,10 @@ Rotation is applied around the world origin before translation. Rotating first e
 
 Axis-angle representation in degrees for `setRotation()` is more intuitive to read and write than quaternions, rotation matrices, or radians. I considered using Euler angles instead but decided it was better to avoid gimbal lock issues.
 
+### Shadow ray intersection tests use `hasIntersection()` instead of `closestIntersection()`
+
+While both functions perform similar calculations, hasIntersection() returns a boolean immediately upon detecting the first valid intersection rather than iterating through every object in the scene. This allows the function to exit early and significantly reduces the number of solveQuadratic() calls required for shadow rays, improving average rendering performance.
+
 ## Performance
 **Work in progress**
 

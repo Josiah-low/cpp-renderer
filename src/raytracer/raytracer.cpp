@@ -74,6 +74,35 @@ std::pair<const Sphere *, float> closestIntersection(const Scene &scene,
   return std::pair<const Sphere *, float>(sphereClosest, tClosest);
 }
 
+bool hasIntersection(const Scene &scene, const Vec3 &O, const Vec3 &D,
+                     float tMin, float tMax) {
+  float tClosest = INFINITY;
+
+  float a = dot(D, D);
+
+  // find closest sphere that this ray intersects with the corresponding t value
+  for (const auto &s : scene.spheres) {
+    float b = 2 * dot(O - s.centre, D);
+    float c = dot(O - s.centre, O - s.centre) - (s.radius * s.radius);
+
+    std::pair<float, float> roots = solveQuadratic(a, b, c);
+
+    // only consider roots within range [tMin, tMax). Use the smaller valid root
+    // to compare
+    if (roots.first >= tMin && roots.first < tMax) {
+      if (roots.first < tClosest) {
+        return true;
+      }
+    } else if (roots.second >= tMin && roots.second < tMax) {
+      if (roots.second < tClosest) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
                float tMax, int recursionDepth) {
 
@@ -120,12 +149,12 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       }
 
       // test for shadows
-      std::pair<const Sphere *, float> shadowRayIntersection =
-          closestIntersection(scene, pointPosition, L, SHADOW_RAY_T_MIN, dist);
+      bool shadowRayIntersectsSurface =
+          hasIntersection(scene, pointPosition, L, SHADOW_RAY_T_MIN, dist);
 
       // only if no object blocking shadow ray, this light contributes to the
       // point's color. Otherwise, skip this light.
-      if (shadowRayIntersection.first == nullptr) {
+      if (!shadowRayIntersectsSurface) {
         diffuseAndSpecularLight diffuseAndSpecular = q->computeLighting(
             N, L, N_dot_L, attenuationFactor, V, sphereClosest->shininess);
         accumulatedDiffuseLight =

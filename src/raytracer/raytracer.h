@@ -26,7 +26,8 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
                float tMax, int recursionDepth);
 
 // Finds the closest sphere hit by the ray O + t * D with t in [tMin, tMax).
-// Returns {pointer to that sphere, t}, or {nullptr, INFINITY} if nothing is hit.
+// Returns {pointer to that sphere, t}, or {nullptr, INFINITY} if nothing is
+// hit.
 //
 // tMin and tMax are distances in world units ONLY if D is a unit vector, as for
 // shadow rays and reflected rays. Camera rays are not unit length, so for them
@@ -35,3 +36,10 @@ std::pair<const Sphere *, float> closestIntersection(const Scene &scene,
                                                      const Vec3 &O,
                                                      const Vec3 &D, float tMin,
                                                      float tMax);
+
+// does basically the same thing as closestIntersection() but returns bool which
+// is true if the ray intersects ANY surface and false otherwise. Similar
+// computation as closestIntersection() but returns immediately upon finding an
+// intersection that's within range.
+bool hasIntersection(const Scene &scene, const Vec3 &O, const Vec3 &D,
+                     float tMin, float tMax);
