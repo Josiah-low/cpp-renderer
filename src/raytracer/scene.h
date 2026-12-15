@@ -57,3 +57,19 @@ inline Scene buildDemoScene() {
 
   return scene;
 }
+
+inline Scene buildAttenuationDemoScene() {
+  Scene scene;
+
+  // 4 identical spheres in a row
+  const float xs[4] = {-2.25f, -0.75f, 0.75f, 2.25f};
+  for (float x : xs) {
+    scene.spheres.emplace_back(x, 0.0f, 6.0f, 0.6f, 220, 220, 220, MATTE, 0.0f);
+  }
+
+  // 1 point light, close to the leftmost sphere, in front of row
+  scene.lights.push_back(
+      std::make_unique<PointLight>(-3.0f, 0.0f, 1.75f, 0.9f, 0.9f, 0.9f));
+
+  return scene;
+}
