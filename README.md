@@ -8,8 +8,9 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 ## Features
 
 ### Raytracer
-- Scenes with multiple spheres, each with a color, shininess and reflectivity
+- Scenes with multiple spheres, each with a 3 color properties (ambient, diffuse, specular), shininess and reflectivity
 - Ambient light, point lights and directional lights, all with adjustable color
+- Attenuation reduces point light intensity with distance
 - Phong illumination: ambient, diffuse and specular terms
 - Hard shadows, using shadow-ray intersection tests
 - Recursive reflections with a maximum recursion depth
@@ -21,10 +22,15 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
 ## Gallery
 
-*Attenuation added to make distance from point lights affect intensity. This scene has 4 identical spheres in a row, with a single point light on the left. Notice how in the After image, the leftmost sphere is the brightest. (This feature was not included in the book)*
+*Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book)*
 | Before | After |
 | :---: | :---: |
 | ![Before](docs/images/withoutAttenuation.png) | ![After](docs/images/withAttenuation.png) |
+
+*Sphere material was changed from a single color property to 3 color properties: ambient, diffuse, and specular, to allow for more flexible materials, such as a red diffuse with a blue specular shown in the After photo below. (This feature was not included in the book)*
+| Before | After |
+| :---: | :---: |
+| ![Before](docs/images/withoutSplitColor.png) | ![After](docs/images/withSplitColor.png) |
 
 ## Build and Run
 
@@ -88,7 +94,11 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
                             function for computing light's color contribution to a specified point
 ```
 ## Design Decisions
+
+### Spheres have 3 color members (ambient, diffuse, specular) instead of one
  
+Instead of defining a sphere's material by one color like the book, a sphere has 3 color members, each for the different terms. This allows for more interesting materials and follows more closely with Phong's illumination equation: `I = Ka * Ia + sum over each light q ( fatt * Kd * max(0, dot(L, N)) * Iq + fatt * Ks * pow(max(0, dot(R, V)), n)) * Iq )`.
+
 ### Light color is three floats stored as a `Vec3`, not the 0-255 `Color` type
  
 Surface colors are 0-255 integers (`Color`), but light colors are stored as a `Vec3` of non-negative floats. (The book treats intensity as a single number, so this extends it to per-channel color). This prevents the multiplication of 0-255 `Color` channel values, which would clamp nearly everything to white. Lights are instead summed first and applied to the surface color once, which also allows for colored lights rather than the single value intensity lights that Gabriel Gambetta's book implements. The cost is a conversion between the two types at the end of shading.
@@ -109,9 +119,9 @@ The final pixel color is `(1 - r) * localColor + r * reflectedColor` (with 0 <= 
  
 Spheres, lights, ambient light and the background color live in one `Scene` struct instead of global variables, so that tracing functions all read from the same unmodified scene and have no hidden dependencies.
 
-### Point lights have attenuation, unlike directional lights
+### Point lights have attenuation, unlike directional or ambient lights
  
-Surface points further from a point light receive lower intensity. Directional lights do not take into account attenuation (and hence have a constant attenuation factor of 1), since they model light coming from an infinitely far source.
+Surface points further from a point light receive lower intensity. Directional lights do not take into account attenuation (and hence have a constant attenuation factor of 1), since they model light coming from an infinitely far source. Ambient lights also do not attenuate, since they are applied uniformly at every point.
 
 ## Performance
 **Work in progress**
@@ -121,10 +131,10 @@ Surface points further from a point light receive lower intensity. Directional l
 **Now (raytracer):**
  
 - [X] Attenuate point lights with distance (distance does not currently affect light intensities)
-- [ ] Split single color property into ambient, diffuse and specular material properties
+- [X] Split single color property into ambient, diffuse and specular material properties
 - [ ] Camera rotation
  
-**Potential future stretch goals:** more primitives (planes, triangles), transparency and refraction, texture mapping, a BVH for faster intersection testing, implementation for loading .obj objects, smooth shading.
+**Potential stretch goals:** more primitives (planes, triangles), transparency and refraction, texture mapping, a BVH for faster intersection testing, implementation for loading .obj objects, smooth shading.
 
 **Next (rasterizer):** rasterizer (lines, filled and shaded triangles, projection).
 
