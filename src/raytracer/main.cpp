@@ -8,13 +8,10 @@
 #include <cmath>
 
 int main() {
-  Scene scene = buildDemoScene();
+  Scene scene = buildAttenuationDemoScene();
   Camera camera;
   // camera.position = Vec3(-0.5f, -0.5f, 1.5f); // testing if changing camera position works
-  // camera.viewportW = 2.0f;
-  // camera.viewportD = 0.5f;
-  // Canvas canvas(2048, 1024);
-  Canvas canvas(2048, 2048);
+  Canvas canvas(1024, 1024);
 
   for (int y = canvas.minY; y <= canvas.maxY; y++) {
     for (int x = canvas.minX; x <= canvas.maxX; x++) {
