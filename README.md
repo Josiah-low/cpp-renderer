@@ -8,29 +8,34 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 ## Features
 
 ### Raytracer
-- Scenes with multiple spheres, each with a 3 color properties (ambient, diffuse, specular), shininess and reflectivity
+- Scenes with multiple spheres, each with 3 color properties (ambient, diffuse, specular), shininess and reflectivity
 - Ambient light, point lights and directional lights, all with adjustable color
 - Attenuation reduces point light intensity with distance
 - Phong illumination: ambient, diffuse and specular terms
 - Hard shadows, using shadow-ray intersection tests
 - Recursive reflections with a maximum recursion depth
 - Adjustable viewport (width, height and distance from the camera) and canvas size
-- Adjustable camera position (rotation is not supported yet)
+- Adjustable camera position and rotation
 
 ### Rasterizer
 **Work in progress**
 
 ## Gallery
 
-*Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book)*
+*Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book.)*
 | Before | After |
 | :---: | :---: |
 | ![Before](docs/images/withoutAttenuation.png) | ![After](docs/images/withAttenuation.png) |
 
-*Sphere material was changed from a single color property to 3 color properties: ambient, diffuse, and specular, to allow for more flexible materials, such as a red diffuse with a blue specular shown in the After photo below. (This feature was not included in the book)*
+*Sphere material was changed from a single color property to 3 color properties: ambient, diffuse, and specular, to allow for more flexible materials, such as a red diffuse with a blue specular shown in the After photo below. (This feature was not included in the book.)*
 | Before | After |
 | :---: | :---: |
 | ![Before](docs/images/withoutSplitColor.png) | ![After](docs/images/withSplitColor.png) |
+
+*Same scene rendered from different camera positions and rotations.*
+| 1 | 2 | 3 |
+| :---: | :---: | :---: |
+| ![1](docs/images/rot3.png) | ![2](docs/images/rot1.png) | ![3](docs/images/rot2.png)
 
 ## Build and Run
 
@@ -81,6 +86,7 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 └── src/
     ├── core/               shared maths and image code
     │   ├── vec3.h          3D vector and operations
+    |   ├── mat3.h          3x3 matrix and operations
     │   ├── color.h         0-255 color type and operations
     │   └── canvas.h        pixel buffer, putPixel, PPM output
     └── raytracer/
@@ -95,7 +101,7 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 ```
 ## Design Decisions
 
-### Spheres have 3 color members (ambient, diffuse, specular) instead of one
+### Spheres have 3 color properties (`ambientColor`, `diffuseColor`, `specularColor`) instead of one `color`
  
 Instead of defining a sphere's material by one color like the book, a sphere has 3 color members, each for the different terms. This allows for more interesting materials and follows more closely with Phong's illumination equation: `I = Ka * Ia + sum over each light q ( fatt * Kd * max(0, dot(L, N)) * Iq + fatt * Ks * pow(max(0, dot(R, V)), n)) * Iq )`.
 
@@ -113,7 +119,7 @@ The book's pseudocode traces shadow rays along an unnormalized direction vector 
 
 ### Reflections blend instead of add
  
-The final pixel color is `(1 - r) * localColor + r * reflectedColor` (with 0 <= r <= 1), so a reflective surface won't be brighter than its inputs. Recursion stops at a maximum depth or when a surface's r = 0.
+The final pixel color is `(1 - r) * localColor + r * reflectedColor` (with 0 <= `r` <= 1), so a reflective surface won't be brighter than its inputs. Recursion stops at a maximum depth or when a surface's `r` = 0.
  
 ### Scene is passed by `const` reference
  
@@ -122,6 +128,14 @@ Spheres, lights, ambient light and the background color live in one `Scene` stru
 ### Point lights have attenuation, unlike directional or ambient lights
  
 Surface points further from a point light receive lower intensity. Directional lights do not take into account attenuation (and hence have a constant attenuation factor of 1), since they model light coming from an infinitely far source. Ambient lights also do not attenuate, since they are applied uniformly at every point.
+
+### Camera transform order with `setPosition()` and `setRotation()`
+
+Rotation is applied around the world origin before translation. Rotating first ensures the camera rotates locally in place rather than orbiting the world origin.
+
+### `setRotation()` takes a rotation axis vector and an angle in degrees
+
+Axis-angle representation in degrees for `setRotation()` is more intuitive to read and write than quaternions, rotation matrices, or radians. I considered using Euler angles instead but decided it was better to avoid gimbal lock issues.
 
 ## Performance
 **Work in progress**
@@ -132,7 +146,7 @@ Surface points further from a point light receive lower intensity. Directional l
  
 - [X] Attenuate point lights with distance (distance does not currently affect light intensities)
 - [X] Split single color property into ambient, diffuse and specular material properties
-- [ ] Camera rotation
+- [X] Camera rotation
  
 **Potential stretch goals:** more primitives (planes, triangles), transparency and refraction, texture mapping, a BVH for faster intersection testing, implementation for loading .obj objects, smooth shading.
 
