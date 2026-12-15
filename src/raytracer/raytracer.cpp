@@ -99,7 +99,8 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
     Vec3 V = pointToViewer.normalized();
 
     // add ambient light color first
-    Vec3 accumulatedLightColor = scene.ambientLight;
+    Vec3 accumulatedDiffuseLight = Vec3(0.0f, 0.0f, 0.0f);
+    Vec3 accumulatedSpecularLight = Vec3(0.0f, 0.0f, 0.0f);
 
     // accumulate the light colors by adding each light's intensity (light
     // color * N•L)
@@ -125,15 +126,20 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       // only if no object blocking shadow ray, this light contributes to the
       // point's color. Otherwise, skip this light.
       if (shadowRayIntersection.first == nullptr) {
-        accumulatedLightColor =
-            accumulatedLightColor +
-            q->computeLighting(N, L, N_dot_L, attenuationFactor, V, sphereClosest->shininess);
+        diffuseAndSpecularLight diffuseAndSpecular = q->computeLighting(
+            N, L, N_dot_L, attenuationFactor, V, sphereClosest->shininess);
+        accumulatedDiffuseLight =
+            accumulatedDiffuseLight + diffuseAndSpecular.diffuseLight;
+        accumulatedSpecularLight =
+            accumulatedSpecularLight + diffuseAndSpecular.specularLight;
       }
     }
 
-    // local color = Iphong = multiply accumulated light color with the sphere's
-    // color
-    Color localColor = accumulatedLightColor * sphereClosest->color;
+    // local color = Iphong = IaKa + Kd * accumulatedDiffuseLight + Ks *
+    // accumulatedSpecularLight
+    Color localColor = scene.ambientLight * sphereClosest->ambientColor +
+                       accumulatedDiffuseLight * sphereClosest->diffuseColor +
+                       accumulatedSpecularLight * sphereClosest->specularColor;
 
     float r = sphereClosest->reflectivity;
 

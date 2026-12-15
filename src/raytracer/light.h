@@ -15,6 +15,15 @@ struct PointToLightInfo {
   float attenuationFactor; // >= 0.0f and <= 1.0f
 };
 
+// contains lighting information that computeLighting() returns.
+// diffuseLighting: diffuse lighting contribution from this light to the given
+// point. specularLighting: specular lighting contribution from this light to
+// the given point.
+struct diffuseAndSpecularLight {
+  Vec3 diffuseLight;
+  Vec3 specularLight;
+};
+
 // only for Point and Directional lights, ambient light is specified as a Vec3
 // explicitly in the scene
 struct Light {
@@ -34,7 +43,7 @@ struct Light {
   virtual PointToLightInfo sampleFrom(const Vec3 &pointPosition) const = 0;
 
   // computes this light's diffuse + specular contribution to a point
-  Vec3 computeLighting(const Vec3 &N, const Vec3 &L, float N_dot_L,
+  diffuseAndSpecularLight computeLighting(const Vec3 &N, const Vec3 &L, float N_dot_L,
                        float attenuationFactor, const Vec3 &V, float n) const {
     /* Diffuse calculation */
 
@@ -65,7 +74,7 @@ struct Light {
       specularLight = attenuationFactor * this->color * R_dot_V_pow_n;
     }
 
-    return diffuseLight + specularLight;
+    return {diffuseLight, specularLight};
   }
 };
 
