@@ -8,7 +8,7 @@
 #include <cmath>
 
 int main() {
-  Scene scene = buildDemoSceneSingleSphere();
+  Scene scene = buildDemoScene();
   Camera camera;
   // camera.position = Vec3(-0.5f, -0.5f, 1.5f); // testing if changing camera position works
   Canvas canvas(1024, 1024);
@@ -23,5 +23,5 @@ int main() {
     }
   }
 
-  canvas.save("withSplitColor.ppm");
+  canvas.save("out.ppm");
 }
