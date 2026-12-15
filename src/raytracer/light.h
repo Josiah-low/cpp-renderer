@@ -11,6 +11,7 @@
 struct PointToLightInfo {
   Vec3 direction; // normalized
   float distance;
+  float attenuationFactor;
 };
 
 // only for Point and Directional lights, ambient light is specified as a Vec3
@@ -90,7 +91,8 @@ struct PointLight : public Light {
     Vec3 pointToLight = this->position - pointPosition;
     float distance = pointToLight.length();
     Vec3 direction = pointToLight / distance;
-    return PointToLightInfo{direction, distance};
+    float attenuationFactor = 1.0f / (1.0 + 0.09 * distance + 0.032 * std::pow(distance, 2.0f));
+    return PointToLightInfo{direction, distance, attenuationFactor};
   }
 };
 
@@ -116,6 +118,6 @@ struct DirectionalLight : public Light {
   // for DirectionalLight, for every point, direction (L): NEGATIVE of
   // this->direction, and distance: INFINITY (in world units)
   PointToLightInfo sampleFrom(const Vec3 & /*pointPosition*/) const override {
-    return PointToLightInfo{-this->direction, INFINITY};
+    return PointToLightInfo{-this->direction, INFINITY, 1.0f};
   }
 };
