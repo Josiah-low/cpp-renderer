@@ -20,7 +20,11 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 **Work in progress**
 
 ## Gallery
-**Work in progress**
+
+*Attenuation added to make distance from point lights affect intensity. This scene has 4 identical spheres in a row, with a single point light on the left. Notice how in the After image, the leftmost sphere is the brightest. (This feature was not included in the book)*
+| Before | After |
+| :---: | :---: |
+| ![Before](docs/images/withoutAttenuation.png) | ![After](docs/images/withAttenuation.png) |
 
 ## Build and Run
 
@@ -105,6 +109,10 @@ The final pixel color is `(1 - r) * localColor + r * reflectedColor` (with 0 <= 
  
 Spheres, lights, ambient light and the background color live in one `Scene` struct instead of global variables, so that tracing functions all read from the same unmodified scene and have no hidden dependencies.
 
+### Point lights have attenuation, unlike directional lights
+ 
+Surface points further from a point light receive lower intensity. Directional lights do not take into account attenuation (and hence have a constant attenuation factor of 1), since they model light coming from an infinitely far source.
+
 ## Performance
 **Work in progress**
 
@@ -112,7 +120,7 @@ Spheres, lights, ambient light and the background color live in one `Scene` stru
  
 **Now (raytracer):**
  
-- [ ] Attenuate point lights with distance (distance does not currently affect light intensities)
+- [X] Attenuate point lights with distance (distance does not currently affect light intensities)
 - [ ] Split single color property into ambient, diffuse and specular material properties
 - [ ] Camera rotation
  
