@@ -109,6 +109,8 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       const Vec3 &L = pointToLightInfo.direction;
       // |distance from point to light|
       float dist = pointToLightInfo.distance;
+      // attenuation factor (light intensity falloff based on distance)
+      float attenuationFactor = pointToLightInfo.attenuationFactor;
 
       // skip this light if it's hitting the backface (i.e. when N•L <= 0)
       float N_dot_L = dot(N, L);
@@ -125,7 +127,7 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       if (shadowRayIntersection.first == nullptr) {
         accumulatedLightColor =
             accumulatedLightColor +
-            q->computeLighting(N, L, N_dot_L, V, sphereClosest->shininess);
+            q->computeLighting(N, L, N_dot_L, attenuationFactor, V, sphereClosest->shininess);
       }
     }
 
