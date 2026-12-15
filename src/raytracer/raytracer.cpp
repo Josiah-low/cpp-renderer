@@ -135,7 +135,8 @@ Color traceRay(const Scene &scene, const Vec3 &O, const Vec3 &D, float tMin,
       }
     }
 
-    // local color = Iphong = IaKa + Kd * accumulatedDiffuseLight + Ks * accumulatedSpecularLight
+    // local color = Iphong = IaKa + Kd * accumulatedDiffuseLight + Ks *
+    // accumulatedSpecularLight
     Color localColor = scene.ambientLight * sphereClosest->ambientColor +
                        accumulatedDiffuseLight * sphereClosest->diffuseColor +
                        accumulatedSpecularLight * sphereClosest->specularColor;
