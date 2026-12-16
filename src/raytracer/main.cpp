@@ -1,7 +1,7 @@
 #include "../core/canvas.h"
 #include "../core/color.h"
 #include "../core/vec3.h"
-#include "camera.h"
+#include "../core/camera.h"
 #include "raytracer.h"
 #include "scene.h"
 
