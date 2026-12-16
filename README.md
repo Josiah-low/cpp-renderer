@@ -139,7 +139,7 @@ Axis-angle representation in degrees for `setRotation()` is more intuitive to re
 
 ### Shadow ray intersection tests use `hasIntersection()` instead of `closestIntersection()`
 
-While both functions perform similar calculations, hasIntersection() returns a boolean immediately upon detecting the first valid intersection rather than iterating through every object in the scene. This allows the function to exit early and significantly reduces the number of solveQuadratic() calls required for shadow rays, improving average rendering performance.
+While both functions perform similar calculations, hasIntersection() returns a boolean immediately upon detecting the first valid intersection rather than iterating through every object in the scene. This allows the function to exit early and significantly reduces the number of solveQuadratic() calls required for shadow rays, improving average rendering performance. (This feature was suggested in the book as a performance optimization.)
 
 ## Performance
 **Work in progress**
