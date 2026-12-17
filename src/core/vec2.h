@@ -93,3 +93,9 @@ inline Vec2 reflect(const Vec2 &v, const Vec2 &n) {
   Vec2 nNormalized = n.normalized();
   return 2 * dot(nNormalized, vNormalized) * nNormalized - vNormalized;
 }
+
+inline void swapVec2(Vec2 &v1, Vec2 &v2) {
+  Vec2 temp = v1;
+  v1 = v2;
+  v2 = temp;
+}
