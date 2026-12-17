@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 set -e
-cmake --preset release
-cmake --build --preset release
-./build/release/raytracer
+cmake --preset debug
+cmake --build --preset debug
+./build/debug/rasterizer
