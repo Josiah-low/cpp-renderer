@@ -74,7 +74,7 @@ void drawLine(Canvas &canvas, Vec2 P0, Vec2 P1, const Color &color) {
   }
 }
 
-void drawTri2D(Canvas &canvas, const Tri2D &tri, const Color &color) {
+void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color) {
   drawLine(canvas, tri.P0, tri.P1, color);
   drawLine(canvas, tri.P1, tri.P2, color);
   drawLine(canvas, tri.P2, tri.P0, color);
