@@ -1,0 +1,119 @@
+#include "rasterizer.h"
+#include "core/canvas.h"
+#include "core/color.h"
+#include "core/vec2.h"
+#include "rasterizer/tri2D.h"
+
+#include <cmath>
+#include <cstdlib>
+#include <vector>
+
+void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
+  if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
+    // line is more horizontal than vertical (x = indept, y = dept)
+    if (p0.x > p1.x) {
+      // make sure p0 is to the left of p1
+      swapVec2(p0, p1);
+    }
+    // convert indept variable arguments (x) to int
+    int x0 = std::lround(p0.x);
+    int x1 = std::lround(p1.x);
+    std::vector<float> ys = interpolate(x0, p0.y, x1, p1.y);
+    for (int x = x0; x <= x1; x++) {
+      canvas.putPixel(
+          x, std::lround(ys.at(x - x0)),
+          color); // make sure the y value is rounded from float to int
+    }
+  } else {
+    // line is more vertical than horizontal
+    if (p0.y > p1.y) {
+      // make sure p0 is below p1
+      swapVec2(p0, p1);
+    }
+    // convert indept variable arguments (y) to int
+    int y0 = std::lround(p0.y);
+    int y1 = std::lround(p1.y);
+    std::vector<float> xs = interpolate(y0, p0.x, y1, p1.x);
+    for (int y = y0; y <= y1; y++) {
+      canvas.putPixel(
+          std::lround(xs.at(y - y0)), y,
+          color); // make sure the x value is rounded from float to int
+    }
+  }
+}
+
+void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color) {
+  drawLine(canvas, tri.p0, tri.p1, color);
+  drawLine(canvas, tri.p1, tri.p2, color);
+  drawLine(canvas, tri.p2, tri.p0, color);
+}
+
+void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
+                        const Color &color) {
+  for (int x = xLeft; x <= xRight; x++) {
+    canvas.putPixel(x, y, color);
+  }
+}
+
+void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
+               const std::vector<float> &xRights, int yBottom, int yTop,
+               const Color &color) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
+                       std::lround(xRights.at(y - yBottom)), y, color);
+  }
+}
+
+void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
+  Vec2 p2 = tri.p2;
+  Vec2 p1 = tri.p1;
+  Vec2 p0 = tri.p0;
+
+  // sort points p2, p1, p0 in descending order of y-values correspondingly
+  if (p1.y < p0.y) {
+    swapVec2(p1, p0);
+  }
+  if (p2.y < p0.y) {
+    swapVec2(p2, p0);
+  }
+  if (p2.y < p1.y) {
+    swapVec2(p2, p1);
+  }
+
+  // convert the y floats to ints (since y is the indept variable and
+  // interpolation() treats independent var arguments as ints)
+  int y0 = std::lround(p0.y);
+  int y1 = std::lround(p1.y);
+  int y2 = std::lround(p2.y);
+
+  // the 2 short sides combined form one 'side' (left or right) of the tri
+  // one short side (p0p1)
+  std::vector<float> x01 = interpolate(y0, p0.x, y1, p1.x);
+  // other short side (p1p2)
+  std::vector<float> x12 = interpolate(y1, p1.x, y2, p2.x);
+
+  // the long side form the other 'side' (left or right) of the tri
+  // long side (p0p2)
+  std::vector<float> x02 = interpolate(y0, p0.x, y2, p2.x);
+
+  // remove last elem (p1.x) from x01 (as it is repeated in the first elem of
+  // x12)
+  x01.pop_back();
+
+  // combine the 2 short sides
+  x01.insert(x01.end(), x12.begin(), x12.end()); // now x01 = x012
+
+  // check which 'side' is left and plot points accordingly using middle
+  // horizontal line test
+  int middleY = x02.size() / 2;
+  if (x02.at(middleY) < x01.at(middleY)) {
+    // means x02 (long side) is left side, x012 (shorter sides, combined) is
+    // right side
+    fillTri2D(canvas, x02, x01, y0, y2, color);
+  } else {
+    // vice versa
+    fillTri2D(canvas, x01, x02, y0, y2, color);
+  }
+}
