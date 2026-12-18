@@ -1,6 +1,7 @@
 #include "../core/color.h"
 #include "../core/vec2.h"
 #include "core/canvas.h"
+#include "rasterizer/tri2D.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -8,7 +9,10 @@
 #include <vector>
 
 std::vector<float> interpolate(float i0, float i1, float d0, float d1);
+
 void drawLine(Canvas &canvas, Vec2 P0, Vec2 P1, const Color &color);
+
+void drawTri2D(Canvas &canvas, const Tri2D &tri, const Color &color);
 
 int main() {
   std::cout << "Running rasterizer" << std::endl;
@@ -17,13 +21,17 @@ int main() {
 
   Color black(0, 0, 0);
 
-  drawLine(canvas, Vec2(25, -45), Vec2(30, 40), black);
-  drawLine(canvas, Vec2(-30, -5), Vec2(40, 10), black);
-  drawLine(canvas, Vec2(-30, -30), Vec2(30, 30), black);
+  //   drawLine(canvas, Vec2(25, -45), Vec2(30, 40), black);
+  //   drawLine(canvas, Vec2(-30, -5), Vec2(40, 10), black);
+  //   drawLine(canvas, Vec2(-30, -30), Vec2(30, 30), black);
 
+  drawTri2D(canvas, Tri2D(0.0f, 0.0f, 5.0f, 5.0f, 0.0f, -10.0f), black);
   canvas.save("testing.ppm");
 }
 
+// i = indept var, d = dept var. Dept var is chosen to be the one that changes
+// more than indept var. e.g. if dy > dx, then i = y and d = x.
+// i0 <= i1.
 std::vector<float> interpolate(float i0, float i1, float d0, float d1) {
   std::vector<float> results;
   if (i0 == i1) {
@@ -39,8 +47,9 @@ std::vector<float> interpolate(float i0, float i1, float d0, float d1) {
   return results;
 }
 
-// don't pass points by value, if not will possibly mutate them. And need to
-// possibly mutate the arguments due to swapVec2()
+// don't pass points by reference, if not will possibly mutate the original
+// arguments passed. And need to possibly mutate the arguments due to
+// swapVec2().
 void drawLine(Canvas &canvas, Vec2 P0, Vec2 P1, const Color &color) {
   if (std::abs(P1.x - P0.x) > std::abs(P1.y - P0.y)) {
     // line is more horizontal than vertical
@@ -63,4 +72,10 @@ void drawLine(Canvas &canvas, Vec2 P0, Vec2 P1, const Color &color) {
       canvas.putPixel(std::round(xs.at(y - P0.y)), y, color);
     }
   }
+}
+
+void drawTri2D(Canvas &canvas, const Tri2D &tri, const Color &color) {
+  drawLine(canvas, tri.P0, tri.P1, color);
+  drawLine(canvas, tri.P1, tri.P2, color);
+  drawLine(canvas, tri.P2, tri.P0, color);
 }
