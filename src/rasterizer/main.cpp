@@ -100,7 +100,7 @@ void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color) {
 }
 
 // draws a single-pixel wide horizontal line from xLeft to xRight at height y
-// helper method for drawTri2DShaded()
+// helper method for fillTri2D()
 void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
                         const Color &color) {
   for (int x = xLeft; x <= xRight; x++) {
@@ -108,6 +108,22 @@ void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
   }
 }
 
+// fills in triangle given the bottom and top y values, and the lists of
+// corresponding left and right x values for each y value. helper method for
+// drawTri2DShaded()
+void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
+               const std::vector<float> &xRights, int yBottom, int yTop,
+               const Color &color) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
+                       std::lround(xRights.at(y - yBottom)), y, color);
+  }
+}
+
+// draws a triangle filled with a given color. helper method: fillTri2D, which
+// uses drawHorizontalLine
 void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
   Vec2 P2 = tri.P2;
   Vec2 P1 = tri.P1;
@@ -152,15 +168,9 @@ void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
   if (x02.at(middleY) < x01.at(middleY)) {
     // means x02 (long side) is left side, x012 (shorter sides, combined) is
     // right side
-    for (int y = y0; y <= y2; y++) {
-      drawHorizontalLine(canvas, std::lround(x02.at(y - y0)),
-                         std::lround(x01.at(y - y0)), y, color);
-    }
+    fillTri2D(canvas, x02, x01, y0, y2, color);
   } else {
     // vice versa
-    for (int y = y0; y <= y2; y++) {
-      drawHorizontalLine(canvas, std::lround(x01.at(y - y0)),
-                         std::lround(x02.at(y - y0)), y, color);
-    }
+    fillTri2D(canvas, x01, x02, y0, y2, color);
   }
 }
