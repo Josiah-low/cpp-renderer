@@ -21,7 +21,7 @@ int main() {
   drawLine(canvas, Vec2(-30, -5), Vec2(40, 10), black);
   drawLine(canvas, Vec2(-30, -30), Vec2(30, 30), black);
 
-  canvas.save("rasterizerOut.ppm");
+  canvas.save("testing.ppm");
 }
 
 std::vector<float> interpolate(float i0, float i1, float d0, float d1) {
