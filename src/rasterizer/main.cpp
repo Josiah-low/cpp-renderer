@@ -14,6 +14,13 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color);
 
 void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color);
 
+void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
+                        const Color &color);
+
+void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
+               const std::vector<float> &xRights, int yBottom, int yTop,
+               const Color &color);
+
 void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color);
 
 int main() {
