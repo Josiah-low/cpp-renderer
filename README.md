@@ -3,7 +3,7 @@
 A software renderer built from scratch in C++ without any external graphic libraries.
 Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
-![Hero render](docs/images/thumbnail.png)
+![Hero render](docs/images/raytracer/thumbnail.png)
 
 ## Features
 
@@ -18,24 +18,27 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 - Adjustable camera position and rotation
 
 ### Rasterizer
-**Work in progress**
+- Scenes with multiple lines and/or triangles
+- Contiguous colored lines drawn between any 2 specified points   
+- Colored triangle wireframes
+- Colored shaded triangles
 
 ## Gallery
 
 *Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book.)*
 | Before | After |
 | :---: | :---: |
-| ![Before](docs/images/withoutAttenuation.png) | ![After](docs/images/withAttenuation.png) |
+| ![Before](docs/images/raytracer/withoutAttenuation.png) | ![After](docs/images/raytracer/withAttenuation.png) |
 
 *Sphere material was changed from a single color property to 3 color properties: ambient, diffuse, and specular, to allow for more flexible materials, such as a red diffuse with a blue specular shown in the After photo below. (This feature was not included in the book.)*
 | Before | After |
 | :---: | :---: |
-| ![Before](docs/images/withoutSplitColor.png) | ![After](docs/images/withSplitColor.png) |
+| ![Before](docs/images/raytracer/withoutSplitColor.png) | ![After](docs/images/raytracer/withSplitColor.png) |
 
 *Same scene rendered from different camera positions and rotations.*
 | 1 | 2 | 3 |
 | :---: | :---: | :---: |
-| ![1](docs/images/rot3.png) | ![2](docs/images/rot1.png) | ![3](docs/images/rot2.png)
+| ![1](docs/images/raytracer/rot3.png) | ![2](docs/images/raytracer/rot1.png) | ![3](docs/images/raytracer/rot2.png)
 
 ## Build and Run
 

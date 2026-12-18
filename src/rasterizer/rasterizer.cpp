@@ -8,6 +8,22 @@
 #include <cstdlib>
 #include <vector>
 
+std::vector<float> interpolate(int i0, float d0, int i1, float d1) {
+  std::vector<float> results;
+  if (i0 == i1) {
+    // edge case: single point
+    results.push_back(d0);
+  } else {
+    float m = (d1 - d0) / (i1 - i0);
+    float d = d0;
+    for (int i = i0; i <= i1; i++) {
+      results.push_back(d);
+      d += m;
+    }
+  }
+  return results;
+}
+
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
