@@ -4,13 +4,13 @@
 #include "core/vec2.h"
 #include "core/vec3.h"
 #include "rasterizer/tri2D.h"
+#include "rasterizer/vertex2D.h"
 
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
-// generic function that interpolates a dependent variable based on values of an
-// independent float variable
 template <typename d_type>
 std::vector<d_type> interpolate(float i0, d_type d0, float i1, d_type d1) {
   int i0_rounded = std::lround(i0);
@@ -22,9 +22,9 @@ std::vector<d_type> interpolate(float i0, d_type d0, float i1, d_type d1) {
     // edge case: single point
     results.push_back(d0);
   } else {
-    float m = (d1 - d0) / (i1 - i0);
+    d_type m = (d1 - d0) / (i1 - i0);
     // adjust initial d to account for rounding of i0
-    float d = d0 + m * (i0_rounded - i0);
+    d_type d = d0 + m * (i0_rounded - i0);
     for (int i = i0_rounded; i <= i1_rounded; i++) {
       results.push_back(d);
       d += m;
@@ -40,6 +40,16 @@ void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
   }
 }
 
+void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
+                                    int y,
+                                    std::vector<Vec3> interpolatedColors) {
+  for (int x = xLeft; x <= xRight; x++) {
+    Vec3 c = interpolatedColors.at(x - xLeft);
+    Color color(c.x * 255, c.y * 255, c.z * 255);
+    canvas.putPixel(x, y, color);
+  }
+}
+
 void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
                const std::vector<float> &xRights, int yBottom, int yTop,
                const Vec3 &color) {
@@ -51,6 +61,28 @@ void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
   }
 }
 
+void shadeTri2D(Canvas &canvas, const std::vector<float> &xLefts,
+                const std::vector<Vec3> &cLefts,
+                const std::vector<float> &xRights,
+                const std::vector<Vec3> &cRights, int yBottom, int yTop) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    float xLeft = xLefts.at(y - yBottom);
+    Vec3 cLeft = cLefts.at(y - yBottom);
+    float xRight = xRights.at(y - yBottom);
+    Vec3 cRight = cRights.at(y - yBottom);
+
+    // interpolate left and right colors for this y height
+    std::vector<Vec3> horizontalLineColors =
+        interpolate(xLeft, cLeft, xRight, cRight);
+
+    drawInterpolatedHorizontalLine(canvas, std::lround(xLeft),
+                                   std::lround(xRight), y,
+                                   horizontalLineColors);
+  }
+}
+
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
@@ -59,7 +91,7 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
       swapVec2(p0, p1);
     }
     // convert indept variable arguments (x) to int
-    std::vector<float> ys = interpolate<float, float>(p0.x, p0.y, p1.x, p1.y);
+    std::vector<float> ys = interpolate<float>(p0.x, p0.y, p1.x, p1.y);
     int x0 = std::lround(p0.x);
     int x1 = std::lround(p1.x);
     for (int x = x0; x <= x1; x++) {
@@ -76,7 +108,7 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
       swapVec2(p0, p1);
     }
     // convert indept variable arguments (y) to int
-    std::vector<float> xs = interpolate<float, float>(p0.y, p0.x, p1.y, p1.x);
+    std::vector<float> xs = interpolate<float>(p0.y, p0.x, p1.y, p1.x);
     int y0 = std::lround(p0.y);
     int y1 = std::lround(p1.y);
     for (int y = y0; y <= y1; y++) {
@@ -114,9 +146,9 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
 
   // the 2 short sides combined form one 'side' (left or right) of the tri
   // one short side (p0p1)
-  std::vector<float> x01 = interpolate<float, float>(p0.y, p0.x, p1.y, p1.x);
+  std::vector<float> x01 = interpolate<float>(p0.y, p0.x, p1.y, p1.x);
   // other short side (p1p2)
-  std::vector<float> x12 = interpolate<float, float>(p1.y, p1.x, p2.y, p2.x);
+  std::vector<float> x12 = interpolate<float>(p1.y, p1.x, p2.y, p2.x);
   // remove last elem (p1.x) from x01 (as it is repeated in the first elem of
   // x12)
   x01.pop_back();
@@ -125,7 +157,7 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
 
   // the long side form the other 'side' (left or right) of the tri
   // long side (p0p2)
-  std::vector<float> x02 = interpolate<float, float>(p0.y, p0.x, p2.y, p2.x);
+  std::vector<float> x02 = interpolate<float>(p0.y, p0.x, p2.y, p2.x);
 
   // least [rounded p0.y] and largest [rounded p2.y] pixel y-coordinates of tri
   int yBottom = std::lround(p0.y);
@@ -145,49 +177,63 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
 }
 
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
-  Vec2 p2 = tri.v2.position;
-  Vec2 p1 = tri.v1.position;
-  Vec2 p0 = tri.v0.position;
+  Vertex2D v2 = tri.v2;
+  Vertex2D v1 = tri.v1;
+  Vertex2D v0 = tri.v0;
 
-  // sort points p2, p1, p0 in descending order of y-values correspondingly
-  if (p1.y < p0.y) {
-    swapVec2(p1, p0);
+  // sort vertices v2, v1, v0 in descending order of
+  // y-values correspondingly
+  if (v1.position.y < v0.position.y) {
+    std::swap(v1, v0);
   }
-  if (p2.y < p0.y) {
-    swapVec2(p2, p0);
+  if (v2.position.y < v0.position.y) {
+    std::swap(v2, v0);
   }
-  if (p2.y < p1.y) {
-    swapVec2(p2, p1);
+  if (v2.position.y < v1.position.y) {
+    std::swap(v2, v1);
   }
+
+  Vec2 p2 = v2.position;
+  Vec2 p1 = v1.position;
+  Vec2 p0 = v0.position;
+
+  Vec3 c2 = v2.color;
+  Vec3 c1 = v1.color;
+  Vec3 c0 = v0.color;
 
   // the 2 short sides combined form one 'side' (left or right) of the tri
   // one short side (p0p1)
-  std::vector<float> x01 = interpolate<float, float>(p0.y, p0.x, p1.y, p1.x);
+  std::vector<float> x01 = interpolate<float>(p0.y, p0.x, p1.y, p1.x);
+  std::vector<Vec3> c01 = interpolate<Vec3>(p0.y, c0, p1.y, c1);
   // other short side (p1p2)
-  std::vector<float> x12 = interpolate<float, float>(p1.y, p1.x, p2.y, p2.x);
+  std::vector<float> x12 = interpolate<float>(p1.y, p1.x, p2.y, p2.x);
+  std::vector<Vec3> c12 = interpolate<Vec3>(p1.y, c1, p2.y, c2);
   // remove last elem (p1.x) from x01 (as it is repeated in the first elem of
   // x12)
   x01.pop_back();
+  c01.pop_back();
   // combine the 2 short sides
   x01.insert(x01.end(), x12.begin(), x12.end()); // now x01 = x012
+  c01.insert(c01.end(), c12.begin(), c12.end());
 
   // the long side form the other 'side' (left or right) of the tri
   // long side (p0p2)
-  std::vector<float> x02 = interpolate<float, float>(p0.y, p0.x, p2.y, p2.x);
+  std::vector<float> x02 = interpolate<float>(p0.y, p0.x, p2.y, p2.x);
+  std::vector<Vec3> c02 = interpolate<Vec3>(p0.y, c0, p2.y, c2);
 
-  // least [rounded p0.y] and largest [rounded p2.y] pixel y-coordinates of tri
+  // // least [rounded p0.y] and largest [rounded p2.y] pixel y-coordinates of
   int yBottom = std::lround(p0.y);
   int yTop = std::lround(p2.y);
 
-  // check which 'side' is left and plot points accordingly using
-  // horizontal line test at the middle height of the triangle
+  // // check which 'side' is left and plot points accordingly using
+  // // horizontal line test at the middle height of the triangle
   int middleY = (yTop - yBottom) / 2;
   if (x02.at(middleY) < x01.at(middleY)) {
     // means x02 (long side) is left side, x012 (shorter sides, combined) is
     // right side
-    fillTri2D(canvas, x02, x01, yBottom, yTop, color);
+    shadeTri2D(canvas, x02, c02, x01, c01, yBottom, yTop);
   } else {
     // vice versa
-    fillTri2D(canvas, x01, x02, yBottom, yTop, color);
+    shadeTri2D(canvas, x01, c01, x02, c02, yBottom, yTop);
   }
 }

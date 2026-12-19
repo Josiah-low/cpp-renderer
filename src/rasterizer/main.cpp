@@ -25,9 +25,12 @@ int main() {
   drawFilledTriangle(canvas, triGreen, green);
   drawFilledTriangle(canvas, triBlue, blue);
 
-  drawWireframeTriangle(canvas, triRed, black);
   drawWireframeTriangle(canvas, triGreen, black);
   drawWireframeTriangle(canvas, triBlue, black);
+
+  drawShadedTriangle(canvas, Tri2D(-420.0f, -300.0f, red, 60.0f, -380.0f, green,
+                                   -150.0f, 200.0f, blue));
+  drawWireframeTriangle(canvas, triRed, black);
 
   canvas.save("testing.ppm");
 }
