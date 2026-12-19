@@ -4,10 +4,16 @@ A software renderer built from scratch in C++ without any external graphic libra
 Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
 ![Hero render](docs/images/raytracer/thumbnail.png)
+![Hero render](docs/images/rasterizer/trianglesShaded.png)
 
 ## Features
 
-### Raytracer
+<div align="center">
+
+### **<u>Raytracer</u>**
+
+</div>
+
 - Scenes with multiple spheres, each with 3 color properties (ambient, diffuse, specular), shininess and reflectivity
 - Ambient light, point lights and directional lights, all with adjustable color
 - Attenuation reduces point light intensity with distance
@@ -17,13 +23,25 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 - Adjustable viewport (width, height and distance from the camera) and canvas size
 - Adjustable camera position and rotation
 
-### Rasterizer
-- Scenes with multiple lines and/or triangles
-- Contiguous colored lines drawn between any 2 specified points   
-- Colored triangle wireframes
-- Colored shaded triangles
+<div align="center">
+
+### **<u>Rasterizer</u>**
+
+</div>
+
+- Canvas with multiple lines and/or triangles
+- Contiguous solid-color lines drawn between any 2 specified points   
+- Solid-color triangle wireframes
+- Solid-color filled triangles
+- Interpolated-color shaded triangles (using vertex colors)
 
 ## Gallery
+<div align="center">
+
+### **<u>Raytracer</u>**
+
+</div>
+
 
 *Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book.)*
 | Before | After |
@@ -39,6 +57,19 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 | 1 | 2 | 3 |
 | :---: | :---: | :---: |
 | ![1](docs/images/raytracer/rot3.png) | ![2](docs/images/raytracer/rot1.png) | ![3](docs/images/raytracer/rot2.png)
+
+<div align="center">
+
+### **<u>Rasterizer</u>**
+
+</div>
+
+
+*Progress pictures of the rasterizer's drawing capabilities.*
+| Straight lines | Triangle wireframes | Filled triangles | Shaded triangles
+| :---: | :---: | :---: | :---: |
+| ![1](docs/images/rasterizer/drawLines.png) | ![2](docs/images/rasterizer/triangleWireframes.png) | ![3](docs/images/rasterizer/trianglesShaded.png) | ![4](docs/images/rasterizer/rainbowTriangle.png)
+
 
 ## Build and Run
 
@@ -104,6 +135,13 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 ```
 ## Design Decisions
 
+<div align="center">
+
+### **<u>Raytracer</u>**
+
+</div>
+
+
 ### Spheres have 3 color properties (`ambientColor`, `diffuseColor`, `specularColor`) instead of one `color`
  
 Instead of defining a sphere's material by one color like the book, a sphere has 3 color members, each for the different terms. This allows for more interesting materials and follows more closely with Phong's illumination equation: `I = Ka * Ia + sum over each light q ( fatt * Kd * max(0, dot(L, N)) * Iq + fatt * Ks * pow(max(0, dot(R, V)), n)) * Iq )`.
@@ -144,12 +182,32 @@ Axis-angle representation in degrees for `setRotation()` is more intuitive to re
 
 While both functions perform similar calculations, hasIntersection() returns a boolean immediately upon detecting the first valid intersection rather than iterating through every object in the scene. This allows the function to exit early and significantly reduces the number of solveQuadratic() calls required for shadow rays, improving average rendering performance. (This feature was suggested in the book as a performance optimization.)
 
+<div align="center">
+
+### **<u>Rasterizer</u>**
+
+</div>
+
+### `interpolate<T>()` is generic with a placeholder `d_type` type for its dependent variable parameters
+
+`interpolate<T>()` uses `float` type for its independent variable parameters, but a placeholder type `d_type` for its dependent ones because it is used for both interpolation of coordinates (`float`s) and interpolation of colors (represented by `Vec3`s). Both operations use the same underlying logic and hence `interpolate<T>()` is made generic for more flexibility.
+
+### Per-vertex colors instead of one color per triangle
+
+The book gives each triangle a single base color and interpolates a brightness value (`h`) across it. Here, each `Vertex2D` carries its own position and color, and a `Tri2D` is three `Vertex2D`s. `drawShadedTriangle` interpolates the colors along the edges and across each scanline, which the book points out is possible for any per-vertex member. Vertex colors are stored as `Vec3` fractions between 0 and 1 and converted to 0-255 once at drawing time.
+
+Solid fills with `drawFilledTrangle()` reuse the same scanline code with the vertex colors ignored, taking a color argument instead. The cost is that geometry-only uses of a triangle, such as wireframes, carry colors they don't use. Keeping the vertex as the unit that carries attributes also makes it easier to add depth and texture coordinates later.
+
+### Vertex colors are float `Vec3` fractions, not the 0-255 `Color` type
+
+`Vertex2D` stores its color as a `Vec3` with each channel a float between 0 and 1. `Color` (integer 0-255 channels) is used only for the final pixel when `putPixel()` is called. This reduces rounding errors that would otherwise accumulate during SCA. Each color is converted by `vec3ToColor`, which scales by 255, rounds to the nearest integer (truncating would make every channel slightly dark) and clamps. The tradeoff is that the project has two color representations, and because `Vec3` is also used for positions, the compiler can't differentiate one use for the other. In hindsight, I should have done the same for the raytracer by storing sphere colors as `Vec3`s instead of `Color`s, then converting only when a pixel is drawn, but that could be done in a future improvement. 
+
 ## Performance
 **Work in progress**
 
 ## Status and Roadmap
  
-**Now (raytracer):**
+**Done (raytracer):**
  
 - [X] Attenuate point lights with distance (distance does not currently affect light intensities)
 - [X] Split single color property into ambient, diffuse and specular material properties
@@ -157,7 +215,21 @@ While both functions perform similar calculations, hasIntersection() returns a b
  
 **Potential stretch goals:** more primitives (planes, triangles), transparency and refraction, texture mapping, a BVH for faster intersection testing, implementation for loading .obj objects, smooth shading.
 
-**Next (rasterizer):** rasterizer (lines, filled and shaded triangles, projection).
+**Now (rasterizer):** 
+- [X] Draw lines
+- [X] Draw triangle wireframes
+- [X] Draw solid-colored triangles
+- [X] Draw triangles with interpolated colors
+- [ ] Draw 3D triangles
+- [ ] Create 3D scenes
+- [ ] Clipping
+- [ ] Hidden surface removal 
+- [ ] Flat shading
+- [ ] Gouraud shading
+- [ ] Phong shading
+- [ ] Texture mapping
+- [ ] Bilinear filtering
+- [ ] Mipmapping
 
 ## Credits
 
