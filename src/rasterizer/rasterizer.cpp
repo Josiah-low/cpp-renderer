@@ -33,56 +33,6 @@ std::vector<d_type> interpolate(float i0, d_type d0, float i1, d_type d1) {
   return results;
 }
 
-void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
-                        const Vec3 &color) {
-  for (int x = xLeft; x <= xRight; x++) {
-    canvas.putPixel(x, y, Color(color.x * 255, color.y * 255, color.z * 255));
-  }
-}
-
-void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
-                                    int y,
-                                    std::vector<Vec3> interpolatedColors) {
-  for (int x = xLeft; x <= xRight; x++) {
-    Vec3 c = interpolatedColors.at(x - xLeft);
-    Color color(c.x * 255, c.y * 255, c.z * 255);
-    canvas.putPixel(x, y, color);
-  }
-}
-
-void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
-               const std::vector<float> &xRights, int yBottom, int yTop,
-               const Vec3 &color) {
-  // for each y from bottom to top
-  for (int y = yBottom; y <= yTop; y++) {
-    // draw horizontal line from respective xLeft to xRight
-    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
-                       std::lround(xRights.at(y - yBottom)), y, color);
-  }
-}
-
-void shadeTri2D(Canvas &canvas, const std::vector<float> &xLefts,
-                const std::vector<Vec3> &cLefts,
-                const std::vector<float> &xRights,
-                const std::vector<Vec3> &cRights, int yBottom, int yTop) {
-  // for each y from bottom to top
-  for (int y = yBottom; y <= yTop; y++) {
-    // draw horizontal line from respective xLeft to xRight
-    float xLeft = xLefts.at(y - yBottom);
-    Vec3 cLeft = cLefts.at(y - yBottom);
-    float xRight = xRights.at(y - yBottom);
-    Vec3 cRight = cRights.at(y - yBottom);
-
-    // interpolate left and right colors for this y height
-    std::vector<Vec3> horizontalLineColors =
-        interpolate(xLeft, cLeft, xRight, cRight);
-
-    drawInterpolatedHorizontalLine(canvas, std::lround(xLeft),
-                                   std::lround(xRight), y,
-                                   horizontalLineColors);
-  }
-}
-
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
@@ -128,6 +78,26 @@ void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri,
   drawLine(canvas, tri.v2.position, tri.v0.position, color);
 }
 
+// FILL TRI (ignores vertex colors)
+
+void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
+                        const Vec3 &color) {
+  for (int x = xLeft; x <= xRight; x++) {
+    canvas.putPixel(x, y, Color(color.x * 255, color.y * 255, color.z * 255));
+  }
+}
+
+void fillTri(Canvas &canvas, const std::vector<float> &xLefts,
+               const std::vector<float> &xRights, int yBottom, int yTop,
+               const Vec3 &color) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
+                       std::lround(xRights.at(y - yBottom)), y, color);
+  }
+}
+
 void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
   Vec2 p2 = tri.v2.position;
   Vec2 p1 = tri.v1.position;
@@ -169,10 +139,44 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
   if (x02.at(middleY) < x01.at(middleY)) {
     // means x02 (long side) is left side, x012 (shorter sides, combined) is
     // right side
-    fillTri2D(canvas, x02, x01, yBottom, yTop, color);
+    fillTri(canvas, x02, x01, yBottom, yTop, color);
   } else {
     // vice versa
-    fillTri2D(canvas, x01, x02, yBottom, yTop, color);
+    fillTri(canvas, x01, x02, yBottom, yTop, color);
+  }
+}
+
+// SHADE TRI (uses vertex colors)
+
+void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
+                                    int y,
+                                    std::vector<Vec3> interpolatedColors) {
+  for (int x = xLeft; x <= xRight; x++) {
+    Vec3 c = interpolatedColors.at(x - xLeft);
+    Color color(c.x * 255, c.y * 255, c.z * 255);
+    canvas.putPixel(x, y, color);
+  }
+}
+
+void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
+                const std::vector<Vec3> &cLefts,
+                const std::vector<float> &xRights,
+                const std::vector<Vec3> &cRights, int yBottom, int yTop) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    float xLeft = xLefts.at(y - yBottom);
+    Vec3 cLeft = cLefts.at(y - yBottom);
+    float xRight = xRights.at(y - yBottom);
+    Vec3 cRight = cRights.at(y - yBottom);
+
+    // interpolate left and right colors for this y height
+    std::vector<Vec3> horizontalLineColors =
+        interpolate(xLeft, cLeft, xRight, cRight);
+
+    drawInterpolatedHorizontalLine(canvas, std::lround(xLeft),
+                                   std::lround(xRight), y,
+                                   horizontalLineColors);
   }
 }
 
@@ -231,9 +235,9 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   if (x02.at(middleY) < x01.at(middleY)) {
     // means x02 (long side) is left side, x012 (shorter sides, combined) is
     // right side
-    shadeTri2D(canvas, x02, c02, x01, c01, yBottom, yTop);
+    shadeTri(canvas, x02, c02, x01, c01, yBottom, yTop);
   } else {
     // vice versa
-    shadeTri2D(canvas, x01, c01, x02, c02, yBottom, yTop);
+    shadeTri(canvas, x01, c01, x02, c02, yBottom, yTop);
   }
 }
