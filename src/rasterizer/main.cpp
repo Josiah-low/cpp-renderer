@@ -1,5 +1,5 @@
-#include "../core/color.h"
 #include "core/canvas.h"
+#include "core/vec3.h"
 #include "rasterizer.h"
 #include "rasterizer/tri2D.h"
 
@@ -12,14 +12,14 @@ int main() {
 
   Canvas canvas(1024, 1024);
 
-  Color red(220, 50, 50);
-  Color green(50, 180, 80);
-  Color blue(60, 90, 220);
-  Color black(0, 0, 0);
+  Vec3 red(0.86f, 0.20f, 0.20f);
+  Vec3 green(0.20f, 0.71f, 0.31f);
+  Vec3 blue(0.24f, 0.35f, 0.86f);
+  Vec3 black(0.0f, 0.0f, 0.0f);
 
-  Tri2D triRed(-420, -300, 60, -380, -150, 200);
-  Tri2D triGreen(-100, -330, 430, -250, 180, 350);
-  Tri2D triBlue(-300, 100, 350, 60, -20, 440);
+  Tri2D triRed(-420.0f, -300.0f, 60.0f, -380.0f, -150.0f, 200.0f, black);
+  Tri2D triGreen(-100.0f, -330.0f, 430.0f, -250.0f, 180.0f, 350.0f, green);
+  Tri2D triBlue(-300.0f, 100.0f, 350.0f, 60.0f, -20.0f, 440.0f, blue);
 
   drawFilledTriangle(canvas, triRed, red);
   drawFilledTriangle(canvas, triGreen, green);
