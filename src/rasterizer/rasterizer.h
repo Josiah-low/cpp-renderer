@@ -7,7 +7,11 @@
 
 #include <vector>
 
-namespace cpp_renderer::rasterizer::internal {
+// returns list of linearly interpolated values (floats) for the dependent
+// variable for the range of values (integers) of the independent variable. i =
+// indept var, d = dept var.
+std::vector<float> interpolate(int i0, float d0, int i1, float d1);
+
 // draws a single-pixel wide horizontal line from xLeft to xRight at height y
 // helper method for fillTri2D()
 void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
@@ -19,12 +23,6 @@ void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
 void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
                const std::vector<float> &xRights, int yBottom, int yTop,
                const Color &color);
-} // namespace cpp_renderer::rasterizer::internal
-
-// returns list of linearly interpolated values (floats) for the dependent
-// variable for the range of values (integers) of the independent variable. i =
-// indept var, d = dept var.
-std::vector<float> interpolate(int i0, float d0, int i1, float d1);
 
 // draws colored line segment between p0 and p1. don't pass points by reference,
 // if not will possibly mutate the original arguments passed. And need to

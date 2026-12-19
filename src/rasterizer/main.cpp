@@ -10,8 +10,7 @@
 int main() {
   std::cout << "Running rasterizer" << std::endl;
 
-  // Canvas canvas(1024, 1024);
-  Canvas canvas(450, 450);
+  Canvas canvas(1024, 1024);
 
   Color red(220, 50, 50);
   Color green(50, 180, 80);

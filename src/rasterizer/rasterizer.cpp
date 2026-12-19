@@ -29,6 +29,24 @@ std::vector<float> interpolate(float i0, float d0, float i1, float d1) {
   return results;
 }
 
+void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
+                        const Color &color) {
+  for (int x = xLeft; x <= xRight; x++) {
+    canvas.putPixel(x, y, color);
+  }
+}
+
+void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
+               const std::vector<float> &xRights, int yBottom, int yTop,
+               const Color &color) {
+  // for each y from bottom to top
+  for (int y = yBottom; y <= yTop; y++) {
+    // draw horizontal line from respective xLeft to xRight
+    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
+                       std::lround(xRights.at(y - yBottom)), y, color);
+  }
+}
+
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
@@ -67,24 +85,6 @@ void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color) {
   drawLine(canvas, tri.p0, tri.p1, color);
   drawLine(canvas, tri.p1, tri.p2, color);
   drawLine(canvas, tri.p2, tri.p0, color);
-}
-
-void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
-                        const Color &color) {
-  for (int x = xLeft; x <= xRight; x++) {
-    canvas.putPixel(x, y, color);
-  }
-}
-
-void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
-               const std::vector<float> &xRights, int yBottom, int yTop,
-               const Color &color) {
-  // for each y from bottom to top
-  for (int y = yBottom; y <= yTop; y++) {
-    // draw horizontal line from respective xLeft to xRight
-    drawHorizontalLine(canvas, std::lround(xLefts.at(y - yBottom)),
-                       std::lround(xRights.at(y - yBottom)), y, color);
-  }
 }
 
 void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
