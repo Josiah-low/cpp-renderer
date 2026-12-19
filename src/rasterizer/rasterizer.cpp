@@ -81,13 +81,14 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
   }
 }
 
-void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color) {
+void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri,
+                           const Color &color) {
   drawLine(canvas, tri.p0, tri.p1, color);
   drawLine(canvas, tri.p1, tri.p2, color);
   drawLine(canvas, tri.p2, tri.p0, color);
 }
 
-void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
+void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Color &color) {
   Vec2 p2 = tri.p2;
   Vec2 p1 = tri.p1;
   Vec2 p0 = tri.p0;

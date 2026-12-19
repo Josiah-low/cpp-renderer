@@ -21,13 +21,13 @@ int main() {
   Tri2D triGreen(-100, -330, 430, -250, 180, 350);
   Tri2D triBlue(-300, 100, 350, 60, -20, 440);
 
-  drawTri2DShaded(canvas, triRed, red);
-  drawTri2DShaded(canvas, triGreen, green);
-  drawTri2DShaded(canvas, triBlue, blue);
+  drawFilledTriangle(canvas, triRed, red);
+  drawFilledTriangle(canvas, triGreen, green);
+  drawFilledTriangle(canvas, triBlue, blue);
 
-  drawTri2DWireframe(canvas, triRed, black);
-  drawTri2DWireframe(canvas, triGreen, black);
-  drawTri2DWireframe(canvas, triBlue, black);
+  drawWireframeTriangle(canvas, triRed, black);
+  drawWireframeTriangle(canvas, triGreen, black);
+  drawWireframeTriangle(canvas, triBlue, black);
 
   canvas.save("testing.ppm");
 }

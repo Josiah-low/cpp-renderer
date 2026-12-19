@@ -30,8 +30,8 @@ void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color);
 
 // draws colored wireframe (outline) of a given triangle
-void drawTri2DWireframe(Canvas &canvas, const Tri2D &tri, const Color &color);
+void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri, const Color &color);
 
 // draws a triangle filled with a given color. helper method: fillTri2D, which
 // uses drawHorizontalLine
-void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color);
+void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Color &color);
