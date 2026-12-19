@@ -32,7 +32,7 @@ struct Canvas {
     }
   }
 
-  void putPixel(int x, int y, const Color color) {
+  void putPixel(int x, int y, const Color &color) {
     int col = (w / 2) + x;
     int row = (h / 2) - 1 - y;
     // pixel off screen
