@@ -103,38 +103,34 @@ void drawTri2DShaded(Canvas &canvas, const Tri2D &tri, const Color &color) {
     swapVec2(p2, p1);
   }
 
-  // convert the y floats to ints (since y is the indept variable and
-  // interpolation() treats independent var arguments as ints)
-  int y0 = std::lround(p0.y);
-  int y1 = std::lround(p1.y);
-  int y2 = std::lround(p2.y);
-
   // the 2 short sides combined form one 'side' (left or right) of the tri
   // one short side (p0p1)
-  std::vector<float> x01 = interpolate(y0, p0.x, y1, p1.x);
+  std::vector<float> x01 = interpolate(p0.y, p0.x, p1.y, p1.x);
   // other short side (p1p2)
-  std::vector<float> x12 = interpolate(y1, p1.x, y2, p2.x);
-
-  // the long side form the other 'side' (left or right) of the tri
-  // long side (p0p2)
-  std::vector<float> x02 = interpolate(y0, p0.x, y2, p2.x);
-
+  std::vector<float> x12 = interpolate(p1.y, p1.x, p2.y, p2.x);
   // remove last elem (p1.x) from x01 (as it is repeated in the first elem of
   // x12)
   x01.pop_back();
-
   // combine the 2 short sides
   x01.insert(x01.end(), x12.begin(), x12.end()); // now x01 = x012
 
-  // check which 'side' is left and plot points accordingly using middle
-  // horizontal line test
-  int middleY = x02.size() / 2;
+  // the long side form the other 'side' (left or right) of the tri
+  // long side (p0p2)
+  std::vector<float> x02 = interpolate(p0.y, p0.x, p2.y, p2.x);
+
+  // least [rounded p0.y] and largest [rounded p2.y] pixel y-coordinates of tri
+  int yBottom = std::lround(p0.y);
+  int yTop = std::lround(p2.y);
+
+  // check which 'side' is left and plot points accordingly using
+  // horizontal line test at the middle height of the triangle
+  int middleY = (yTop - yBottom) / 2;
   if (x02.at(middleY) < x01.at(middleY)) {
     // means x02 (long side) is left side, x012 (shorter sides, combined) is
     // right side
-    fillTri2D(canvas, x02, x01, y0, y2, color);
+    fillTri2D(canvas, x02, x01, yBottom, yTop, color);
   } else {
     // vice versa
-    fillTri2D(canvas, x01, x02, y0, y2, color);
+    fillTri2D(canvas, x01, x02, yBottom, yTop, color);
   }
 }
