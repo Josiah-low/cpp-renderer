@@ -37,24 +37,24 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
       swapVec2(p0, p1);
     }
     // convert indept variable arguments (x) to int
+    std::vector<float> ys = interpolate(p0.x, p0.y, p1.x, p1.y);
     int x0 = std::lround(p0.x);
     int x1 = std::lround(p1.x);
-    std::vector<float> ys = interpolate(x0, p0.y, x1, p1.y);
     for (int x = x0; x <= x1; x++) {
       canvas.putPixel(
           x, std::lround(ys.at(x - x0)),
           color); // make sure the y value is rounded from float to int
     }
   } else {
-    // line is more vertical than horizontal
+    // line is more vertical than horizontal (y = indept, x = dept)
     if (p0.y > p1.y) {
       // make sure p0 is below p1
       swapVec2(p0, p1);
     }
     // convert indept variable arguments (y) to int
+    std::vector<float> xs = interpolate(p0.y, p0.x, p1.y, p1.x);
     int y0 = std::lround(p0.y);
     int y1 = std::lround(p1.y);
-    std::vector<float> xs = interpolate(y0, p0.x, y1, p1.x);
     for (int y = y0; y <= y1; y++) {
       canvas.putPixel(
           std::lround(xs.at(y - y0)), y,
