@@ -35,7 +35,7 @@ struct Camera {
         position(position) {}
 
   // converts (x, y) coordinates on canvas space to (x, y, z) coordinates in 3D
-  // world space. Applies rotation to the result.
+  // world space. Applies rotation to the result. used for raytracer
   Vec3 canvasToViewport(const Canvas &canvas, float x, float y) const {
     return rotationMatrix * Vec3(x * (this->viewportW / canvas.w),
                                  y * (this->viewportH / canvas.h),
@@ -43,7 +43,7 @@ struct Camera {
   }
 
   // converts (x, y) coordinates on viewport (in 3D world space, with z fixed at
-  // VIEWPORT_DISTANCE) to 2D coordinates on canvas
+  // VIEWPORT_DISTANCE) to 2D coordinates on canvas. used for rasterizer
   Vec2 viewportToCanvas(const Canvas &canvas, float x, float y) const {
     return Vec2(x * (canvas.w / this->viewportW),
                 y * (canvas.h / this->viewportH));
