@@ -8,15 +8,20 @@
 #include <cstdlib>
 #include <vector>
 
-std::vector<float> interpolate(int i0, float d0, int i1, float d1) {
+std::vector<float> interpolate(float i0, float d0, float i1, float d1) {
+  int i0_rounded = std::lround(i0);
+  int i1_rounded = std::lround(i1);
   std::vector<float> results;
-  if (i0 == i1) {
+  results.reserve(i1_rounded - i0_rounded + 1);
+
+  if (i0_rounded == i1_rounded) {
     // edge case: single point
     results.push_back(d0);
   } else {
     float m = (d1 - d0) / (i1 - i0);
-    float d = d0;
-    for (int i = i0; i <= i1; i++) {
+    // adjust initial d to account for rounding of i0
+    float d = d0 + m * (i0_rounded - i0);
+    for (int i = i0_rounded; i <= i1_rounded; i++) {
       results.push_back(d);
       d += m;
     }
