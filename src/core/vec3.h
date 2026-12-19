@@ -55,45 +55,45 @@ struct Vec3 {
 
 inline constexpr Vec3 ORIGIN(0.0f, 0.0f, 0.0f);
 
-inline Vec3 operator+(const Vec3 v1, const Vec3 v2) {
+inline Vec3 operator+(const Vec3 &v1, const Vec3 &v2) {
   return Vec3(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
 }
 
-inline Vec3 operator-(const Vec3 v1, const Vec3 v2) {
+inline Vec3 operator-(const Vec3 &v1, const Vec3 &v2) {
   return Vec3(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
 }
 
 // multiplies channels pairwise
-inline Vec3 operator*(const Vec3 v1, const Vec3 v2) {
+inline Vec3 operator*(const Vec3 &v1, const Vec3 &v2) {
   return Vec3(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
 }
 
 // scales vector by a scalar
-inline Vec3 operator*(float factor, const Vec3 v) {
+inline Vec3 operator*(float factor, const Vec3 &v) {
   return Vec3(factor * v.x, factor * v.y, factor * v.z);
 }
 
 // scales vector by a scalar
-inline Vec3 operator*(const Vec3 v, float factor) { return factor * v; }
+inline Vec3 operator*(const Vec3 &v, float factor) { return factor * v; }
 
 // divides channels pairwise
-inline Vec3 operator/(const Vec3 v1, const Vec3 v2) {
+inline Vec3 operator/(const Vec3 &v1, const Vec3 &v2) {
   return Vec3(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
 }
 
 // divides vector by a scalar
-inline Vec3 operator/(const Vec3 v1, float factor) {
+inline Vec3 operator/(const Vec3 &v1, float factor) {
   return Vec3(v1.x / factor, v1.y / factor, v1.z / factor);
 }
 
-inline Vec3 cross(const Vec3 v1, const Vec3 v2) {
+inline Vec3 cross(const Vec3 &v1, const Vec3 &v2) {
   float x = v1.y * v2.z - v1.z * v2.y;
   float y = v1.z * v2.x - v1.x * v2.z;
   float z = v1.x * v2.y - v1.y * v2.x;
   return Vec3(x, y, z);
 }
 
-inline float dot(const Vec3 v1, const Vec3 v2) {
+inline float dot(const Vec3 &v1, const Vec3 &v2) {
   return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
 }
 
