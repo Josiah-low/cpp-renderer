@@ -53,3 +53,9 @@ inline Color operator*(const Color p, const Vec3 v) {
 
 // scales Color channelwise with a vector
 inline Color operator*(const Vec3 v, const Color p) { return p * v; }
+
+// converts Vec3 with 0-1 xyz values into Color with 0-255 RGB channels
+inline Color vec3ToColor(const Vec3 &v) {
+  return Color(std::lround(v.x * 255), std::lround(v.y * 255),
+               std::lround(v.z * 255));
+}
