@@ -64,12 +64,15 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
 </div>
 
-
-*Progress pictures of the rasterizer's drawing capabilities.*
-| Straight lines | Triangle wireframes | Filled triangles | Shaded triangles
+*Progress pictures of the rasterizer's traingle rendering capabilities.*
+| Straight lines | Wireframes | Filled triangles | Shaded triangles
 | :---: | :---: | :---: | :---: |
 | ![1](docs/images/rasterizer/drawLines.png) | ![2](docs/images/rasterizer/triangleWireframes.png) | ![3](docs/images/rasterizer/trianglesShaded.png) | ![4](docs/images/rasterizer/rainbowTriangle.png)
 
+*Perspective projection.*
+| 1 | 2 | 3 |
+| :---: | :---: |  :---: |
+![cubeProjection](docs/images/rasterizer/cubeProjection.png) | ![cubeProjection2](docs/images/rasterizer/cubeProjection2.png) | ![cubeProjection3](docs/images/rasterizer/cubeProjection3.png)
 
 ## Build and Run
 
@@ -220,6 +223,7 @@ Solid fills with `drawFilledTrangle()` reuse the same scanline code with the ver
 - [X] Draw triangle wireframes
 - [X] Draw solid-colored triangles
 - [X] Draw triangles with interpolated colors
+- [X] Implement perspective projection
 - [ ] Draw 3D triangles
 - [ ] Create 3D scenes
 - [ ] Clipping
