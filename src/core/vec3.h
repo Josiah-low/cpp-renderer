@@ -43,6 +43,14 @@ struct Vec3 {
   // negates channels
   Vec3 operator-() const { return Vec3(-this->x, -this->y, -this->z); }
 
+  // mutates original Vec3 
+  constexpr Vec3 &operator+=(const Vec3 &other) {
+    this->x += other.x;
+    this->y += other.y;
+    this->z += other.z;
+    return *this;
+  }
+
   float length() const;
 
   Vec3 normalized() const {
