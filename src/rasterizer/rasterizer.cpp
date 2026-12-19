@@ -88,8 +88,8 @@ void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
 }
 
 void fillTri(Canvas &canvas, const std::vector<float> &xLefts,
-               const std::vector<float> &xRights, int yBottom, int yTop,
-               const Vec3 &color) {
+             const std::vector<float> &xRights, int yBottom, int yTop,
+             const Vec3 &color) {
   // for each y from bottom to top
   for (int y = yBottom; y <= yTop; y++) {
     // draw horizontal line from respective xLeft to xRight
@@ -148,9 +148,9 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
 
 // SHADE TRI (uses vertex colors)
 
-void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
-                                    int y,
-                                    std::vector<Vec3> interpolatedColors) {
+void drawInterpolatedHorizontalLine(
+    Canvas &canvas, int xLeft, int xRight, int y,
+    const std::vector<Vec3> &interpolatedColors) {
   for (int x = xLeft; x <= xRight; x++) {
     Vec3 c = interpolatedColors.at(x - xLeft);
     Color color(c.x * 255, c.y * 255, c.z * 255);
@@ -159,9 +159,9 @@ void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
 }
 
 void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
-                const std::vector<Vec3> &cLefts,
-                const std::vector<float> &xRights,
-                const std::vector<Vec3> &cRights, int yBottom, int yTop) {
+              const std::vector<Vec3> &cLefts,
+              const std::vector<float> &xRights,
+              const std::vector<Vec3> &cRights, int yBottom, int yTop) {
   // for each y from bottom to top
   for (int y = yBottom; y <= yTop; y++) {
     // draw horizontal line from respective xLeft to xRight

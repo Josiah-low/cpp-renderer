@@ -33,8 +33,8 @@ void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
 // corresponding left and right x values for each y value. helper method for
 // drawFilledTriangle()
 void fillTri(Canvas &canvas, const std::vector<float> &xLefts,
-               const std::vector<float> &xRights, int yBottom, int yTop,
-               const Vec3 &color);
+             const std::vector<float> &xRights, int yBottom, int yTop,
+             const Vec3 &color);
 
 // draws a triangle filled with a solid color. ignores the triangle's vertex
 // colors. helper method: fillTri2D, which uses drawHorizontalLine
@@ -45,17 +45,17 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color);
 // draws a single-pixel wide colored horizontal line from xLeft to xRight with
 // interpolated colors at height y. helper method for fillTri2D() helper method
 // for shadeTri2D()
-void drawInterpolatedHorizontalLine(Canvas &canvas, int xLeft, int xRight,
-                                    int y,
-                                    std::vector<Vec3> interpolatedColors);
+void drawInterpolatedHorizontalLine(
+    Canvas &canvas, int xLeft, int xRight, int y,
+    const std::vector<Vec3> &interpolatedColors);
 
 // shades triangle given the bottom and top y values, and the lists of
 // corresponding left and right colors and x values for each y value. helper
 // method for drawShadedTriangle()
 void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
-                const std::vector<Vec3> &cLefts,
-                const std::vector<float> &xRights,
-                const std::vector<Vec3> &cRights, int yBottom, int yTop);
+              const std::vector<Vec3> &cLefts,
+              const std::vector<float> &xRights,
+              const std::vector<Vec3> &cRights, int yBottom, int yTop);
 
 // draws a triangle with color interpolation using its vertex colors
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri);
