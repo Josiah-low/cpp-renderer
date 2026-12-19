@@ -114,3 +114,10 @@ inline Vec3 reflect(const Vec3 &v, const Vec3 &n) {
   Vec3 nNormalized = n.normalized();
   return 2 * dot(nNormalized, vNormalized) * nNormalized - vNormalized;
 }
+
+// swaps the contents of v1 and v2 (MODIFIES POINTS PASSED TO THIS FUNCTION)
+inline void swapVec3(Vec3 &v1, Vec3 &v2) {
+  Vec3 temp = v1;
+  v1 = v2;
+  v2 = temp;
+}
