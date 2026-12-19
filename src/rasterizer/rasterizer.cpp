@@ -33,7 +33,9 @@ std::vector<d_type> interpolate(float i0, d_type d0, float i1, d_type d1) {
   return results;
 }
 
-void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
+void drawLine(Canvas &canvas, Vertex2D v0, Vertex2D v1, const Vec3 &color) {
+  Vec2 p0 = v0.position;
+  Vec2 p1 = v1.position;
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
     if (p0.x > p1.x) {
@@ -71,9 +73,9 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
 
 void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri,
                            const Vec3 &color) {
-  drawLine(canvas, tri.v0.position, tri.v1.position, color);
-  drawLine(canvas, tri.v1.position, tri.v2.position, color);
-  drawLine(canvas, tri.v2.position, tri.v0.position, color);
+  drawLine(canvas, tri.v0, tri.v1, color);
+  drawLine(canvas, tri.v1, tri.v2, color);
+  drawLine(canvas, tri.v2, tri.v0, color);
 }
 
 // FILL TRI (ignores vertex colors)

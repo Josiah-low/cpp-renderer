@@ -1,9 +1,9 @@
 #pragma once
 
 #include "core/canvas.h"
-#include "core/vec2.h"
 #include "core/vec3.h"
 #include "rasterizer/tri2D.h"
+#include "rasterizer/vertex2D.h"
 
 #include <vector>
 
@@ -16,7 +16,7 @@ std::vector<d_type> interpolate(int i0, d_type d0, int i1, d_type d1);
 // draws colored line segment between p0 and p1. don't pass points by reference,
 // if not will possibly mutate the original arguments passed. And need to
 // possibly mutate the arguments due to swapVec2().
-void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color);
+void drawLine(Canvas &canvas, Vertex2D v0, Vertex2D v1, const Vec3 &color);
 
 // draws colored wireframe (outline) of a given triangle. ignores the triangle's
 // vertex colors.
