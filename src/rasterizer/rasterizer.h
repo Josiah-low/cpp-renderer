@@ -29,9 +29,10 @@ void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
 // possibly mutate the arguments due to swapVec2().
 void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color);
 
-// draws colored wireframe (outline) of a given triangle
+// draws colored wireframe (outline) of a given triangle. ignores the triangle's
+// vertex colors.
 void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color);
 
-// draws a triangle filled with a given color. helper method: fillTri2D, which
-// uses drawHorizontalLine
+// draws a triangle filled with a given color. ignores the triangle's vertex
+// colors. helper method: fillTri2D, which uses drawHorizontalLine
 void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color);
