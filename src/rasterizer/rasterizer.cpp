@@ -47,9 +47,8 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
     for (int x = x0; x <= x1; x++) {
       canvas.putPixel(
           x, std::lround(ys.at(x - x0)),
-          Color(color.x * 255, color.y * 255,
-                color.z *
-                    255)); // make sure the y value is rounded from float to int
+          vec3ToColor(
+              color)); // make sure the y value is rounded from float to int
     }
   } else {
     // line is more vertical than horizontal (y = indept, x = dept)
@@ -64,9 +63,8 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
     for (int y = y0; y <= y1; y++) {
       canvas.putPixel(
           std::lround(xs.at(y - y0)), y,
-          Color(color.x * 255, color.y * 255,
-                color.z *
-                    255)); // make sure the x value is rounded from float to int
+          vec3ToColor(
+              color)); // make sure the x value is rounded from float to int
     }
   }
 }
@@ -83,7 +81,7 @@ void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri,
 void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
                         const Vec3 &color) {
   for (int x = xLeft; x <= xRight; x++) {
-    canvas.putPixel(x, y, Color(color.x * 255, color.y * 255, color.z * 255));
+    canvas.putPixel(x, y, vec3ToColor(color));
   }
 }
 
@@ -152,9 +150,8 @@ void drawInterpolatedHorizontalLine(
     Canvas &canvas, int xLeft, int xRight, int y,
     const std::vector<Vec3> &interpolatedColors) {
   for (int x = xLeft; x <= xRight; x++) {
-    Vec3 c = interpolatedColors.at(x - xLeft);
-    Color color(c.x * 255, c.y * 255, c.z * 255);
-    canvas.putPixel(x, y, color);
+    Vec3 color = interpolatedColors.at(x - xLeft);
+    canvas.putPixel(x, y, vec3ToColor(color));
   }
 }
 
