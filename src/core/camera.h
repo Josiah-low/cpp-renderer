@@ -2,6 +2,7 @@
 
 #include "core/canvas.h"
 #include "core/mat3.h"
+#include "core/vec2.h"
 #include "core/vec3.h"
 
 // tMin value to use in traceRay() for camera rays. Multiplied by
@@ -39,6 +40,13 @@ struct Camera {
     return rotationMatrix * Vec3(x * (this->viewportW / canvas.w),
                                  y * (this->viewportH / canvas.h),
                                  this->viewportD);
+  }
+
+  // converts (x, y) coordinates on viewport (in 3D world space, with z fixed at
+  // VIEWPORT_DISTANCE) to 2D coordinates on canvas
+  Vec2 viewportToCanvas(const Canvas &canvas, float x, float y) const {
+    return Vec2(x * (canvas.w / this->viewportW),
+                y * (canvas.h / this->viewportH));
   }
 
   // sets camera position to x, y, z
