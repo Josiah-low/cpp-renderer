@@ -2,6 +2,7 @@
 #include "core/canvas.h"
 #include "core/color.h"
 #include "core/vec2.h"
+#include "core/vec3.h"
 #include "rasterizer/tri2D.h"
 
 #include <cmath>
@@ -30,15 +31,15 @@ std::vector<float> interpolate(float i0, float d0, float i1, float d1) {
 }
 
 void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
-                        const Color &color) {
+                        const Vec3 &color) {
   for (int x = xLeft; x <= xRight; x++) {
-    canvas.putPixel(x, y, color);
+    canvas.putPixel(x, y, Color(color.x * 255, color.y * 255, color.z * 255));
   }
 }
 
 void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
                const std::vector<float> &xRights, int yBottom, int yTop,
-               const Color &color) {
+               const Vec3 &color) {
   // for each y from bottom to top
   for (int y = yBottom; y <= yTop; y++) {
     // draw horizontal line from respective xLeft to xRight
@@ -47,7 +48,7 @@ void fillTri2D(Canvas &canvas, const std::vector<float> &xLefts,
   }
 }
 
-void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
+void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Vec3 &color) {
   if (std::abs(p1.x - p0.x) > std::abs(p1.y - p0.y)) {
     // line is more horizontal than vertical (x = indept, y = dept)
     if (p0.x > p1.x) {
@@ -61,7 +62,9 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
     for (int x = x0; x <= x1; x++) {
       canvas.putPixel(
           x, std::lround(ys.at(x - x0)),
-          color); // make sure the y value is rounded from float to int
+          Color(color.x * 255, color.y * 255,
+                color.z *
+                    255)); // make sure the y value is rounded from float to int
     }
   } else {
     // line is more vertical than horizontal (y = indept, x = dept)
@@ -76,22 +79,24 @@ void drawLine(Canvas &canvas, Vec2 p0, Vec2 p1, const Color &color) {
     for (int y = y0; y <= y1; y++) {
       canvas.putPixel(
           std::lround(xs.at(y - y0)), y,
-          color); // make sure the x value is rounded from float to int
+          Color(color.x * 255, color.y * 255,
+                color.z *
+                    255)); // make sure the x value is rounded from float to int
     }
   }
 }
 
 void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri,
-                           const Color &color) {
-  drawLine(canvas, tri.p0, tri.p1, color);
-  drawLine(canvas, tri.p1, tri.p2, color);
-  drawLine(canvas, tri.p2, tri.p0, color);
+                           const Vec3 &color) {
+  drawLine(canvas, tri.v0.position, tri.v1.position, color);
+  drawLine(canvas, tri.v1.position, tri.v2.position, color);
+  drawLine(canvas, tri.v2.position, tri.v0.position, color);
 }
 
-void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Color &color) {
-  Vec2 p2 = tri.p2;
-  Vec2 p1 = tri.p1;
-  Vec2 p0 = tri.p0;
+void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color) {
+  Vec2 p2 = tri.v2.position;
+  Vec2 p1 = tri.v1.position;
+  Vec2 p0 = tri.v0.position;
 
   // sort points p2, p1, p0 in descending order of y-values correspondingly
   if (p1.y < p0.y) {
