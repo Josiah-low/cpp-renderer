@@ -49,38 +49,38 @@ struct Vec2 {
 
 inline constexpr Vec2 ORIGIN_VEC_2(0.0f, 0.0f);
 
-inline Vec2 operator+(const Vec2 v1, const Vec2 v2) {
+inline Vec2 operator+(const Vec2 &v1, const Vec2 &v2) {
   return Vec2(v1.x + v2.x, v1.y + v2.y);
 }
 
-inline Vec2 operator-(const Vec2 v1, const Vec2 v2) {
+inline Vec2 operator-(const Vec2 &v1, const Vec2 &v2) {
   return Vec2(v1.x - v2.x, v1.y - v2.y);
 }
 
 // multiplies channels pairwise
-inline Vec2 operator*(const Vec2 v1, const Vec2 v2) {
+inline Vec2 operator*(const Vec2 &v1, const Vec2 &v2) {
   return Vec2(v1.x * v2.x, v1.y * v2.y);
 }
 
 // scales vector by a scalar
-inline Vec2 operator*(float factor, const Vec2 v) {
+inline Vec2 operator*(float factor, const Vec2 &v) {
   return Vec2(factor * v.x, factor * v.y);
 }
 
 // scales vector by a scalar
-inline Vec2 operator*(const Vec2 v, float factor) { return factor * v; }
+inline Vec2 operator*(const Vec2 &v, float factor) { return factor * v; }
 
 // divides channels pairwise
-inline Vec2 operator/(const Vec2 v1, const Vec2 v2) {
+inline Vec2 operator/(const Vec2 &v1, const Vec2 &v2) {
   return Vec2(v1.x / v2.x, v1.y / v2.y);
 }
 
 // divides vector by a scalar
-inline Vec2 operator/(const Vec2 v1, float factor) {
+inline Vec2 operator/(const Vec2 &v1, float factor) {
   return Vec2(v1.x / factor, v1.y / factor);
 }
 
-inline float dot(const Vec2 v1, const Vec2 v2) {
+inline float dot(const Vec2 &v1, const Vec2 &v2) {
   return v1.x * v2.x + v1.y * v2.y;
 }
 
