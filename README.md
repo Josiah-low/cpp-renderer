@@ -4,7 +4,7 @@ A software renderer built from scratch in C++ without any external graphic libra
 Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
 ![Hero render](docs/images/raytracer/thumbnail.png)
-![Hero render](docs/images/rasterizer/trianglesShaded.png)
+![Hero render](docs/images/rasterizer/thumbnail.png)
 
 ## Features
 
@@ -122,16 +122,24 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 ├── docs/images/            renders used for this README
 └── src/
     ├── core/               shared maths and image code
-    │   ├── vec3.h          3D vector and operations
-    |   ├── mat3.h          3x3 matrix and operations
-    │   ├── color.h         0-255 color type and operations
-    │   └── canvas.h        pixel buffer, putPixel, PPM output
+    |   ├── camera.h        viewport and canvas-to-viewport (and vice versa) conversion
+    │   ├── canvas.h        pixel buffer, putPixel, PPM output
+    |   ├── color.h         0-255 color type and operations
+    │   ├── mat3.h          3x3 matrix and operations
+    |   ├── vec2.h          2D vector and operations
+    │   └── vec3.h          3D vector and operations
+    ├── rasterizer/ 
+    │   ├── main.cpp        builds the scene and calls drawing functions
+    │   ├── rasterizer.h    declarations for rasterizing functions
+    │   ├── raytracer.cpp   functions for rasterizing objects: lines, triangle wireframes, filled triangles, shaded triangles
+    │   ├── tri2D.h         2D triangle vertices
+    │   ├── vertex2D.h      2D vertices with position (x,y) and color
+    |   └── vertex3D.h      3D vertices with position (x,y,z) and color
     └── raytracer/
         ├── main.cpp        builds the scene and loops over pixels
         ├── raytracer.h     declarations for tracing a ray
         ├── raytracer.cpp   functions for tracing a ray: intersection, lighting, shadows, reflections
         ├── scene.h         spheres, lights, ambient light, background
-        ├── camera.h        viewport and canvas-to-viewport conversion
         ├── sphere.h        sphere geometry and material properties
         └── light.h         point and directional lights with color property and 
                             function for computing light's color contribution to a specified point
