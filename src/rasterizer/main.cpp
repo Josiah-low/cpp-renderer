@@ -1,7 +1,8 @@
 #include "core/camera.h"
 #include "core/canvas.h"
 #include "core/vec3.h"
-#include "rasterizer/tri2D.h"
+#include "rasterizer/mesh.h"
+#include "rasterizer/rasterizer.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -17,6 +18,29 @@ int main() {
   Vec3 green(0.20f, 0.71f, 0.31f);
   Vec3 blue(0.24f, 0.35f, 0.86f);
   Vec3 black(0.0f, 0.0f, 0.0f);
+
+  Mesh cube({{-1, -1, 4},
+             {1, -1, -1},
+             {1, -1, 1},
+             {-1, -1, 1},
+             {-1, 1, -1},
+             {1, 1, -1},
+             {1, 1, 1},
+             {-1, 1, 1}},
+            {{0, 0, 1, blue},
+             {2, 3, 0, blue},
+             {0, 1, 5, green},
+             {5, 4, 0, green},
+             {1, 2, 6, red},
+             {6, 5, 1, red},
+             {2, 3, 7, green},
+             {7, 6, 2, green},
+             {3, 0, 4, red},
+             {4, 7, 3, red},
+             {4, 5, 6, blue},
+             {6, 7, 4, blue}});
+
+  drawWireframeMesh(canvas, camera, cube);
 
   canvas.save("testing.ppm");
 }

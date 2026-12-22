@@ -3,6 +3,7 @@
 #include "core/color.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
 
@@ -238,5 +239,22 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   } else {
     // vice versa
     shadeTri(canvas, x01, c01, x02, c02, yBottom, yTop);
+  }
+}
+
+void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh) {
+  std::vector<Vec2> projected;
+  projected.reserve(mesh.vertices.size());
+
+  // store list of vertices projected
+  for (const Vec3 &v : mesh.vertices) {
+    projected.push_back(camera.project(canvas, v));
+  }
+
+  for (const IndexedTri &t : mesh.tris) {
+    Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
+                               Vertex2D(projected.at(t.v1), t.color),
+                               Vertex2D(projected.at(t.v2), t.color));
+    drawWireframeTriangle(canvas, projectedTri, t.color);
   }
 }
