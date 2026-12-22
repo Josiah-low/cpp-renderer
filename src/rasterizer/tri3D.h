@@ -19,7 +19,7 @@ struct Tri3D {
               Vertex3D(v2_x, v2_y, v2_z, color)) {}
 
   // unique color per vertex
-  Tri3D(float v0_x, float v0_y, , float v0_z, const Vec3 &v0_c, float v1_x,
+  Tri3D(float v0_x, float v0_y, float v0_z, const Vec3 &v0_c, float v1_x,
         float v1_y, float v1_z, const Vec3 &v1_c, float v2_x, float v2_y,
         float v2_z, const Vec3 &v2_c)
       : Tri3D(Vertex3D(v0_x, v0_y, v0_z, v0_c),
