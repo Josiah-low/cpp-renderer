@@ -119,6 +119,12 @@ inline Mat3 getRotationMat3(float x, float y, float z, float degrees) {
   return R;
 }
 
+inline Mat3 getScaleMat3(float xFactor, float yFactor, float zFactor) {
+  return Mat3(xFactor, 0.0f, 0.0f,
+              0.0f, yFactor, 0.0f,
+              0.0f, 0.0f, zFactor);
+}
+
 inline Vec3 operator*(const Mat3 &mat, const Vec3 &vec) {
     return Vec3(
         mat.m[0][0] * vec.x + mat.m[0][1] * vec.y + mat.m[0][2] * vec.z,
