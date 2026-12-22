@@ -1,4 +1,4 @@
-#include "rasterizer.h"
+#include "core/camera.h"
 #include "core/canvas.h"
 #include "core/color.h"
 #include "core/vec2.h"

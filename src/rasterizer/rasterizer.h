@@ -1,7 +1,9 @@
 #pragma once
 
+#include "core/camera.h"
 #include "core/canvas.h"
 #include "core/vec3.h"
+#include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
 
@@ -11,7 +13,7 @@
 // variable for the range of values (float) of the independent variable. i =
 // indept var, d = dept var.
 template <typename d_type>
-std::vector<d_type> interpolate(int i0, d_type d0, int i1, d_type d1);
+std::vector<d_type> interpolate(float i0, d_type d0, float i1, d_type d1);
 
 // draws colored line segment between p0 and p1. don't pass points by reference,
 // if not will possibly mutate the original arguments passed. And need to
@@ -25,7 +27,7 @@ void drawWireframeTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color);
 // FILL TRI (ignores vertex colors)
 
 // draws a single-pixel wide colored horizontal line from xLeft to xRight at
-// height y. helper method for fillTri2D()
+// height y. helper method for fillTri()
 void drawHorizontalLine(Canvas &canvas, int xLeft, int xRight, int y,
                         const Vec3 &color);
 
@@ -44,7 +46,7 @@ void drawFilledTriangle(Canvas &canvas, const Tri2D &tri, const Vec3 &color);
 
 // draws a single-pixel wide colored horizontal line from xLeft to xRight with
 // interpolated colors at height y. helper method for fillTri2D() helper method
-// for shadeTri2D()
+// for shadeTri()
 void drawInterpolatedHorizontalLine(
     Canvas &canvas, int xLeft, int xRight, int y,
     const std::vector<Vec3> &interpolatedColors);

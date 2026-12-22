@@ -7,13 +7,6 @@
 
 #include <cassert>
 
-// tMin value to use in traceRay() for camera rays. Multiplied by
-// camera-to-pixel vector. The ray reaches z = viewportD at t = 1, which is the
-// plane the pixel sits on. Not a world-unit distance, unlike the shadow and
-// reflection rays' tMins. Only correct when D = camera-to-pixel direction
-// vector unnormalized.
-inline constexpr float CAMERA_RAY_T_MIN = 1.0f;
-
 // default configuration
 constexpr float VIEWPORT_WIDTH = 1.0f;
 constexpr float VIEWPORT_HEIGHT = 1.0f;
