@@ -4,8 +4,8 @@
 #include "core/mat3.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
-#include "rasterizer/vertex2D.h"
-#include "rasterizer/vertex3D.h"
+
+#include <cassert>
 
 // tMin value to use in traceRay() for camera rays. Multiplied by
 // camera-to-pixel vector. The ray reaches z = viewportD at t = 1, which is the
@@ -51,13 +51,12 @@ struct Camera {
                 y * (canvas.h / this->viewportH));
   }
 
-  // returns the Vertex2D on the canvas after projection to
+  // returns the (x, y) coordinates on the canvas after projection to
   // viewport then to canvas
-  Vertex2D project(const Canvas &canvas, const Vertex3D &v) const {
-    float scale = this->viewportD / v.position.z;
-    return Vertex2D(
-        viewportToCanvas(canvas, v.position.x * scale, v.position.y * scale),
-        v.color);
+  Vec2 project(const Canvas &canvas, const Vec3 &position) const {
+    assert(position.z != 0);
+    float scale = this->viewportD / position.z;
+    return viewportToCanvas(canvas, position.x * scale, position.y * scale);
   }
 
   // sets camera position to x, y, z
