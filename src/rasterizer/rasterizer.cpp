@@ -3,6 +3,7 @@
 #include "core/color.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
@@ -252,6 +253,27 @@ void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh) {
   }
 
   for (const IndexedTri &t : mesh.tris) {
+    Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
+                               Vertex2D(projected.at(t.v1), t.color),
+                               Vertex2D(projected.at(t.v2), t.color));
+    drawWireframeTriangle(canvas, projectedTri, t.color);
+  }
+}
+
+void renderInstance(Canvas &canvas, const Camera &camera,
+                    const Instance &instance) {
+  std::vector<Vec2> projected;
+  projected.reserve(instance.mesh.vertices.size());
+
+  // store list of transformed vertices projected (order of tranformation =
+  // scale, rotate, translate)
+  for (const Vec3 &v : instance.mesh.vertices) {
+    Vec3 transformedV = instance.rotationMat * (instance.scalingVec * v) +
+                        instance.translationVec;
+    projected.push_back(camera.project(canvas, transformedV));
+  }
+
+  for (const IndexedTri &t : instance.mesh.tris) {
     Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
                                Vertex2D(projected.at(t.v1), t.color),
                                Vertex2D(projected.at(t.v2), t.color));

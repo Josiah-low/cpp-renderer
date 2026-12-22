@@ -1,6 +1,8 @@
 #include "core/camera.h"
 #include "core/canvas.h"
+#include "core/mat3.h"
 #include "core/vec3.h"
+#include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/rasterizer.h"
 
@@ -19,7 +21,7 @@ int main() {
   Vec3 blue(0.24f, 0.35f, 0.86f);
   Vec3 black(0.0f, 0.0f, 0.0f);
 
-  Mesh cube({{-1, -1, 4},
+  Mesh cube({{-1, -1, -1},
              {1, -1, -1},
              {1, -1, 1},
              {-1, -1, 1},
@@ -27,7 +29,7 @@ int main() {
              {1, 1, -1},
              {1, 1, 1},
              {-1, 1, 1}},
-            {{0, 0, 1, blue},
+            {{0, 1, 2, blue},
              {2, 3, 0, blue},
              {0, 1, 5, green},
              {5, 4, 0, green},
@@ -40,7 +42,8 @@ int main() {
              {4, 5, 6, blue},
              {6, 7, 4, blue}});
 
-  drawWireframeMesh(canvas, camera, cube);
+  Instance cube1(cube, Vec3(1.0f, 1.0f, 1.0f), IDENTITY_MAT_3, Vec3(2, 3, 10));
+  renderInstance(canvas, camera, cube1);
 
   canvas.save("testing.ppm");
 }

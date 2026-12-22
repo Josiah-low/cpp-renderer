@@ -1,15 +1,15 @@
 #pragma once
 
+#include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 
 #include <vector>
 
-// small struct for mesh instances
-struct Instance {
-    Mesh mesh;
-};
-
 struct RasterizerScene {
   std::vector<Mesh> meshes;
+  std::vector<Instance> instances;
 
+  RasterizerScene(const std::vector<Mesh> &meshes,
+                  const std::vector<Instance> instances)
+      : meshes(meshes), instances(instances) {}
 };

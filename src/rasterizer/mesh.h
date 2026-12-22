@@ -17,6 +17,5 @@ struct Mesh {
   std::vector<IndexedTri> tris;
 
   Mesh(const std::vector<Vec3> &vertices, const std::vector<IndexedTri> &tris)
-      : vertices(vertices), tris(tris) {
-      }
+      : vertices(vertices), tris(tris) {}
 };

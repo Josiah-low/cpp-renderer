@@ -3,6 +3,7 @@
 #include "core/camera.h"
 #include "core/canvas.h"
 #include "core/vec3.h"
+#include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
@@ -63,3 +64,6 @@ void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri);
 
 void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh);
+
+void renderInstance(Canvas &canvas, const Camera &camera,
+                    const Instance &instance);
