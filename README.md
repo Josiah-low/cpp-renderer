@@ -116,33 +116,35 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 
 ```
 .
-├── CMakeLists.txt          build configuration
-├── CMakePresets.json       debug and release presets
-├── run.sh                  configures, builds and runs the raytracer
-├── docs/images/            renders used for this README
+├── CMakeLists.txt            build configuration
+├── CMakePresets.json         debug and release presets
+├── run.sh                    configures, builds and runs the raytracer
+├── docs/images/              renders used for this README
 └── src/
-    ├── core/               shared maths and image code
-    |   ├── camera.h        viewport and canvas-to-viewport (and vice versa) conversion
-    │   ├── canvas.h        pixel buffer, putPixel, PPM output
-    |   ├── color.h         0-255 color type and operations
-    │   ├── mat3.h          3x3 matrix and operations
-    |   ├── vec2.h          2D vector and operations
-    │   └── vec3.h          3D vector and operations
+    ├── core/                 shared maths and image code
+    |   ├── camera.h          viewport and canvas-to-viewport (and vice versa) conversion
+    │   ├── canvas.h          pixel buffer, putPixel, PPM output
+    |   ├── color.h           0-255 color type and operations
+    │   ├── mat3.h            3x3 matrix and operations
+    |   ├── vec2.h            2D vector and operations
+    │   └── vec3.h            3D vector and operations
     ├── rasterizer/ 
-    │   ├── main.cpp        builds the scene and calls drawing functions
-    │   ├── rasterizer.h    declarations for rasterizing functions
-    │   ├── raytracer.cpp   functions for rasterizing objects: lines, triangle wireframes, filled triangles, shaded triangles
-    │   ├── tri2D.h         2D triangle vertices
-    │   ├── vertex2D.h      2D vertices with position (x,y) and color
-    |   └── vertex3D.h      3D vertices with position (x,y,z) and color
+    │   ├── instance.h        mesh instances with stored transformations
+    │   ├── main.cpp          builds the scene and calls drawing functions
+    │   ├── mesh.cpp          triangle mesh represented by vertex list and indexed triangle list
+    │   ├── rasterizer.cpp    functions for rasterizing objects: lines, triangle wireframes, filled triangles, shaded triangles
+    │   ├── rasterizer.h      declarations for rasterizing functions
+    |   ├── rasterizerScene.h meshes, instances, background 
+    │   ├── tri2D.h           2D triangle with 2D vertices
+    │   ├── vertex2D.h        2D vertices with position (x,y) and color
     └── raytracer/
-        ├── main.cpp        builds the scene and loops over pixels
-        ├── raytracer.h     declarations for tracing a ray
-        ├── raytracer.cpp   functions for tracing a ray: intersection, lighting, shadows, reflections
-        ├── scene.h         spheres, lights, ambient light, background
-        ├── sphere.h        sphere geometry and material properties
-        └── light.h         point and directional lights with color property and 
-                            function for computing light's color contribution to a specified point
+        ├── main.cpp          builds the scene and loops over pixels
+        ├── raytracer.h       declarations for tracing a ray
+        ├── raytracer.cpp     functions for tracing a ray: intersection, lighting, shadows, reflections
+        ├── scene.h           spheres, lights, ambient light, background
+        ├── sphere.h          sphere geometry and material properties
+        └── light.h           point and directional lights with color property and 
+                              function for computing light's color contribution to a specified point
 ```
 ## Design Decisions
 
@@ -213,6 +215,20 @@ Solid fills with `drawFilledTrangle()` reuse the same scanline code with the ver
 
 `Vertex2D` stores its color as a `Vec3` with each channel a float between 0 and 1. `Color` (integer 0-255 channels) is used only for the final pixel when `putPixel()` is called. This reduces rounding errors that would otherwise accumulate during SCA. Each color is converted by `vec3ToColor`, which scales by 255, rounds to the nearest integer (truncating would make every channel slightly dark) and clamps. The tradeoff is that the project has two color representations, and because `Vec3` is also used for positions, the compiler can't differentiate one use for the other. In hindsight, I should have done the same for the raytracer by storing sphere colors as `Vec3`s instead of `Color`s, then converting only when a pixel is drawn, but that could be done in a future improvement. 
 
+### Meshes use a shared vertex list and indexed triangles
+
+A `Mesh` stores vertex positions once, and each triangle holds three indices into that list plus a single color, following the book. A cube is 8 vertices and 12 triangles, and each vertex is transformed and projected once and then reused by every triangle that references it, instead of 36 times. At draw time, each triangle builds three `Vertex2D`s from the projected positions and its own color, so the same scanline code can interpolate per-corner attributes.
+
+Since vertices hold only a position, a shared corner can't have a different color on each face, so color lives on the triangle instead of the vertex.
+
+### `Instance` transforms are applied in a fixed order: scale, rotate, translate
+
+Each `Instance` transforms its `mesh`'s vertices by scaling first, then rotating, then translating, which is the order the book uses. Scaling first ensures the stretch happens along the mesh's own axes. Applying it after a rotation would stretch along the world axes and shear the shape. Translation comes last so the rotation happens while the object is still centered on its own origin, so it pivots in place instead of orbiting the world origin.
+
+### Instance transforms: `Vec3` for scale and translation, `Mat3` for rotation
+
+Each vertex `v` is transformed as `R * (s ⊙ v) + t`, where `s` is a per-axis scale vector (`⊙` is channel-wise multiplication), `R` is a rotation matrix and `t` is a translation vector. Since a scale along the axes only multiplies each coordinate by a factor, a `Vec3` stores exactly that, and avoids a full 3×3 matrix multiplication (9 multiplications) per vertex, using only 3. Translation is a vector addition, as this project doesn't use homogeneous coordinates. Rotation is the one transform that needs a matrix, because it mixes the three axes. The trade-off is that a `Vec3` can only describe scaling along the mesh's own axes, with no shearing.
+
 ## Performance
 **Work in progress**
 
@@ -232,8 +248,8 @@ Solid fills with `drawFilledTrangle()` reuse the same scanline code with the ver
 - [X] Draw solid-colored triangles
 - [X] Draw triangles with interpolated colors
 - [X] Implement perspective projection
-- [ ] Draw 3D triangles
-- [ ] Create 3D scenes
+- [X] Draw 3D triangles
+- [X] Create 3D scenes
 - [ ] Clipping
 - [ ] Hidden surface removal 
 - [ ] Flat shading
