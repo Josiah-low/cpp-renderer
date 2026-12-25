@@ -18,16 +18,16 @@ struct Color {
   }
 };
 
-inline Color operator+(const Color p1, const Color p2) {
+inline Color operator+(const Color &p1, const Color &p2) {
   return Color(p1.r + p2.r, p1.g + p2.g, p1.b + p2.b);
 }
 
-inline Color operator-(const Color p1, const Color p2) {
+inline Color operator-(const Color &p1, const Color &p2) {
   return Color(p1.r - p2.r, p1.g - p2.g, p1.b - p2.b);
 }
 
 // multiplies channels pairwise
-inline Color operator*(const Color p1, const Color p2) {
+inline Color operator*(const Color &p1, const Color &p2) {
   return Color(p1.r * p2.r, p1.g * p2.g, p1.b * p2.b);
 }
 
@@ -37,19 +37,25 @@ inline int toChannel(float value) {
 }
 
 // returns new Color scaled by factor, leaving target Color unchanged
-inline Color operator*(float factor, const Color p) {
+inline Color operator*(float factor, const Color &p) {
   return Color(toChannel(factor * p.r), toChannel(factor * p.g),
                toChannel(factor * p.b));
 }
 
 // returns new Color scaled by factor, leaving target Color unchanged
-inline Color operator*(const Color p, float factor) { return factor * p; }
+inline Color operator*(const Color &p, float factor) { return factor * p; }
 
 // scales Color channelwise with a vector
-inline Color operator*(const Color p, const Vec3 v) {
+inline Color operator*(const Color &p, const Vec3 &v) {
   return Color(toChannel(p.r * v.x), toChannel(p.g * v.y),
                toChannel(p.b * v.z));
 }
 
 // scales Color channelwise with a vector
-inline Color operator*(const Vec3 v, const Color p) { return p * v; }
+inline Color operator*(const Vec3 &v, const Color &p) { return p * v; }
+
+// converts Vec3 with 0-1 xyz values into Color with 0-255 RGB channels
+inline Color vec3ToColor(const Vec3 &v) {
+  return Color(std::lround(v.x * 255), std::lround(v.y * 255),
+               std::lround(v.z * 255));
+}

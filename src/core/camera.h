@@ -2,14 +2,10 @@
 
 #include "core/canvas.h"
 #include "core/mat3.h"
+#include "core/vec2.h"
 #include "core/vec3.h"
 
-// tMin value to use in traceRay() for camera rays. Multiplied by
-// camera-to-pixel vector. The ray reaches z = viewportD at t = 1, which is the
-// plane the pixel sits on. Not a world-unit distance, unlike the shadow and
-// reflection rays' tMins. Only correct when D = camera-to-pixel direction
-// vector unnormalized.
-inline constexpr float CAMERA_RAY_T_MIN = 1.0f;
+#include <cassert>
 
 // default configuration
 constexpr float VIEWPORT_WIDTH = 1.0f;
@@ -34,11 +30,26 @@ struct Camera {
         position(position) {}
 
   // converts (x, y) coordinates on canvas space to (x, y, z) coordinates in 3D
-  // world space. Applies rotation to the result.
+  // world space. Applies rotation to the result. used for raytracer
   Vec3 canvasToViewport(const Canvas &canvas, float x, float y) const {
     return rotationMatrix * Vec3(x * (this->viewportW / canvas.w),
                                  y * (this->viewportH / canvas.h),
                                  this->viewportD);
+  }
+
+  // converts (x, y) coordinates on viewport (in 3D world space, with z fixed at
+  // VIEWPORT_DISTANCE) to 2D coordinates on canvas. used for rasterizer
+  Vec2 viewportToCanvas(const Canvas &canvas, float x, float y) const {
+    return Vec2(x * (canvas.w / this->viewportW),
+                y * (canvas.h / this->viewportH));
+  }
+
+  // returns the (x, y) coordinates on the canvas after projection to
+  // viewport then to canvas
+  Vec2 project(const Canvas &canvas, const Vec3 &position) const {
+    assert(position.z != 0);
+    float scale = this->viewportD / position.z;
+    return viewportToCanvas(canvas, position.x * scale, position.y * scale);
   }
 
   // sets camera position to x, y, z

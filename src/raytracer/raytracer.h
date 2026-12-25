@@ -9,6 +9,13 @@
 // max number of ray bounces after initial hit with object
 inline constexpr int RECURSION_MAX_DEPTH = 3;
 
+// tMin value to use in traceRay() for camera rays. Multiplied by
+// camera-to-pixel vector. The ray reaches z = viewportD at t = 1, which is the
+// plane the pixel sits on. Not a world-unit distance, unlike the shadow and
+// reflection rays' tMins. Only correct when D = camera-to-pixel direction
+// vector unnormalized.
+inline constexpr float CAMERA_RAY_T_MIN = 1.0f;
+
 /**
  * Solves a quadratic equation in the form of ax^2 + bx + c = 0.
  *

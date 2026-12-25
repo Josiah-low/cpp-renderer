@@ -9,7 +9,12 @@ add_executable(raytracer
     src/raytracer/main.cpp 
     src/raytracer/raytracer.cpp
 )
-# add_executable(rasterizer src/rasterizer/main.cpp)
 target_include_directories(raytracer PRIVATE src)
 target_compile_options(raytracer PRIVATE -Wall -Wextra -Wpedantic)
-# target_include_directories(rasterizer PRIVATE src)
+
+add_executable(rasterizer 
+    src/rasterizer/main.cpp
+    src/rasterizer/rasterizer.cpp
+)
+target_include_directories(rasterizer PRIVATE src)
+target_compile_options(rasterizer PRIVATE -Wall -Wextra -Wpedantic)
