@@ -19,7 +19,9 @@ struct Mat4 {
           {m30, m31, m32, m33}} {}
 
   Mat4() {
-    Mat4(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    Mat4(0.0f, 0.0f, 0.0f, 0.0f, 
+         0.0f, 0.0f, 0.0f, 0.0f,
+         0.0f, 0.0f, 0.0f, 0.0f,
          0.0f, 0.0f, 0.0f, 0.0f);
   }
 };
@@ -86,6 +88,22 @@ inline Mat4 getRotationMat4(float x, float y, float z, float degrees) {
               R.m[1][0], R.m[1][1], R.m[1][2], 0.0f,
               R.m[2][0], R.m[2][1], R.m[2][2], 0.0f,
               0.0f, 0.0f, 0.0f, 1.0f};
+}
+
+// get scaling matrix for scaling along x-axis by sX, y-axis by sY, and z-axis by sZ
+inline Mat4 getScalingMat4(float sX, float sY, float sZ) {
+    return Mat4{sX, 0.0f, 0.0f, 0.0f,
+                0.0f, sY, 0.0f, 0.0f,
+                0.0f, 0.0f, sZ, 0.0f,
+                0.0f, 0.0f, 0.0f, 1.0f};
+}
+
+// get translation matrix for translating along x-axis by tX, y-axis by tY, and z-axis by tZ
+inline Mat4 getTranslationMat4(float tX, float tY, float tZ) {
+    return Mat4{1.0f, 0.0f, 0.0f, tX,
+                0.0f, 1.0f, 0.0f, tY,
+                0.0f, 0.0f, 1.0f, tZ,
+                0.0f, 0.0f, 0.0f, 1.0f};    
 }
 
 inline Vec4 operator*(const Mat4 &mat, const Vec4 &vec) {
