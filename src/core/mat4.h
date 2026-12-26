@@ -18,10 +18,9 @@ struct Mat4 {
           {m20, m21, m22, m23},
           {m30, m31, m32, m33}} {}
 
-  Mat4() {
-    Mat4(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-         0.0f, 0.0f, 0.0f, 0.0f);
-  }
+  constexpr Mat4()
+      : Mat4(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+             0.0f, 0.0f, 0.0f, 0.0f, 0.0f) {}
 };
 
 inline const Mat4 IDENTITY_MAT_4{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
