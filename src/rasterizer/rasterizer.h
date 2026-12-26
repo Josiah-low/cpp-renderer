@@ -2,6 +2,7 @@
 
 #include "core/camera.h"
 #include "core/canvas.h"
+#include "core/mat4.h"
 #include "core/vec3.h"
 #include "rasterizer/instance.h"
 #include "rasterizer/tri2D.h"
@@ -62,5 +63,8 @@ void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
 // draws a triangle with color interpolation using its vertex colors
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri);
 
-void renderInstance(Canvas &canvas, const Camera &camera,
+void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
                     const Instance &instance);
+
+void renderScene(Canvas &canvas, const Camera &camera,
+                 const std::vector<Instance> &instances);

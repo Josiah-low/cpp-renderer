@@ -12,7 +12,6 @@
 
 #include <cmath>
 #include <cstdlib>
-#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -246,18 +245,16 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   }
 }
 
-void renderInstance(Canvas &canvas, const Camera &camera,
+void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
                     const Instance &instance) {
   std::vector<Vec2> projected;
-  projected.reserve(instance.mesh.vertices.size());
-
-  // M•P
-  Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
+  projected.reserve(instance.mesh->vertices.size());
 
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
-  for (const Vec3 &v : instance.mesh.vertices) {
-    // simply append w = 1.0f to v to make homogeneous
+  for (const Vec3 &v : instance.mesh->vertices) {
+    // make v homogeneous for manipulation. simply append w = 1.0f to v to make
+    // homogeneous
     Vec4 vHomogeneous(v, 1.0f);
 
     // It•Ir•Is
@@ -270,10 +267,20 @@ void renderInstance(Canvas &canvas, const Camera &camera,
     projected.push_back(vProjected.toVec3().toVec2());
   }
 
-  for (const IndexedTri &t : instance.mesh.tris) {
+  for (const IndexedTri &t : instance.mesh->tris) {
     Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
                                Vertex2D(projected.at(t.v1), t.color),
                                Vertex2D(projected.at(t.v2), t.color));
     drawWireframeTriangle(canvas, projectedTri, t.color);
+  }
+}
+
+void renderScene(Canvas &canvas, const Camera &camera,
+                 const std::vector<Instance> &instances) {
+  // M•P
+  Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
+
+  for (const Instance &i : instances) {
+    renderInstance(canvas, projectionMatrix, i);
   }
 }
