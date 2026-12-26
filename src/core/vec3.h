@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/vec2.h"
 #include <cassert>
 #include <cmath>
 
@@ -43,7 +44,7 @@ struct Vec3 {
   // negates channels
   Vec3 operator-() const { return Vec3(-this->x, -this->y, -this->z); }
 
-  // mutates original Vec3 
+  // mutates original Vec3
   constexpr Vec3 &operator+=(const Vec3 &other) {
     this->x += other.x;
     this->y += other.y;
@@ -58,6 +59,11 @@ struct Vec3 {
     // stops 0 division (cannot normalize 0 vectors)
     assert(len > 0);
     return Vec3(this->x / len, this->y / len, this->z / len);
+  }
+
+  // simply drop the z coordinate
+  Vec2 toVec2() const {
+    return Vec2(this->x, this->y);
   }
 };
 

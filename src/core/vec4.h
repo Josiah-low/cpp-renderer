@@ -19,7 +19,7 @@ struct Vec4 {
     this->w = w;
   }
 
-  constexpr Vec4(const Vec3 &v, float w = 1.0f) { Vec4(v.x, v.y, v.z, w); }
+  constexpr Vec4(const Vec3 &v, float w = 1.0f) : Vec4(v.x, v.y, v.z, w) {}
 
   float &operator[](int index) {
     assert(index >= 0 && index < 3);
@@ -49,6 +49,9 @@ struct Vec4 {
       return this->w;
     }
   }
+
+  // converts homogeneous (x, y, z, w) -> to 3D coordinates (x/w, y/w, z/w)
+  Vec3 toVec3() const { return Vec3(this->x / w, this->y / w, this->z / w); }
 };
 
 inline Vec4 operator+(const Vec4 &v1, const Vec4 &v2) {
