@@ -4,7 +4,6 @@
 #include "core/canvas.h"
 #include "core/vec3.h"
 #include "rasterizer/instance.h"
-#include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
 

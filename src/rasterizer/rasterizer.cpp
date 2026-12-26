@@ -12,6 +12,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -250,14 +251,23 @@ void renderInstance(Canvas &canvas, const Camera &camera,
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh.vertices.size());
 
+  // M•P
   Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
+
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
   for (const Vec3 &v : instance.mesh.vertices) {
+    // simply append w = 1.0f to v to make homogeneous
     Vec4 vHomogeneous(v, 1.0f);
-    Vec3 transformedV = instance.rotationMat * (instance.scalingVec * v) +
-                        instance.translationVec;
-    projected.push_back(camera.project(canvas, transformedV));
+
+    // It•Ir•Is
+    Mat4 modelMatrix = instance.getModelMatrix();
+
+    // M•P•It•Ir•Is
+    Vec4 vProjected = projectionMatrix * modelMatrix * vHomogeneous;
+
+    // (x, y, z, w) -toVec3()-> (x/w, y/w, z/w) -toVec2()-> (x/w, y/w)
+    projected.push_back(vProjected.toVec3().toVec2());
   }
 
   for (const IndexedTri &t : instance.mesh.tris) {
