@@ -250,6 +250,11 @@ void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh->vertices.size());
 
+  // It•Ir•Is
+  Mat4 modelMatrix = instance.getModelMatrix();
+  // M•P•It•Ir•Is
+  Mat4 projectModelMatrix = projectionMatrix * modelMatrix;
+
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
   for (const Vec3 &v : instance.mesh->vertices) {
@@ -257,11 +262,8 @@ void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
     // homogeneous
     Vec4 vHomogeneous(v, 1.0f);
 
-    // It•Ir•Is
-    Mat4 modelMatrix = instance.getModelMatrix();
-
-    // M•P•It•Ir•Is
-    Vec4 vProjected = projectionMatrix * modelMatrix * vHomogeneous;
+    // M•P•It•Ir•Is•v
+    Vec4 vProjected = projectModelMatrix * vHomogeneous;
 
     // (x, y, z, w) -toVec3()-> (x/w, y/w, z/w) -toVec2()-> (x/w, y/w)
     projected.push_back(vProjected.toVec3().toVec2());
