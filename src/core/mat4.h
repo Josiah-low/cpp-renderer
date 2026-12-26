@@ -108,3 +108,20 @@ inline Vec4 operator*(const Mat4 &mat, const Vec4 &vec) {
               mat.m[3][0] * vec.x + mat.m[3][1] * vec.y + mat.m[3][2] * vec.z +
                   mat.m[3][3] * vec.w);
 }
+
+// basically the transpose of mat, padded into Mat4
+inline Mat4 getInverseRotation(const Mat3 &mat) {
+  Mat4 result;
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
+      if (i < 3 || j < 3) {
+        result.m[i][j] = mat.m[j][i];
+      } else if (i == 3 && j == 3) {
+        result.m[i][j] = 1;
+      } else {
+        result.m[i][j] = 0;
+      }
+    }
+  }
+  return result;
+}

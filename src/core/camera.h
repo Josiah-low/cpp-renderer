@@ -47,10 +47,10 @@ struct Camera {
 
   // perspective matrix P (world -> viewport)
   Mat4 getPerspectiveMatrix() const {
-    return Mat4{1.0f, 0.0f, 0.0f, 0.0f,
-                0.0f, 1.0f, 0.0f, 0.0f,
-                0.0f, 0.0f, 1.0f, 0.0f, 
-                0.0f, 0.0f, 1.0f / this->viewportD, 0.0f};
+    return Mat4{1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                1.0f, 0.0f, 0.0f, 0.0f, 1.0f / this->viewportD,
+                0.0f};
   }
 
   // viewport to canvas matrix M (viewport -> canvas)
@@ -63,6 +63,21 @@ struct Camera {
   // Projection matrix M•P (world -> canvas)
   Mat4 getProjectionMatrix(const Canvas &canvas) const {
     return getViewportToCanvasMatrix(canvas) * getPerspectiveMatrix();
+  }
+
+  // Inverse camera translation matrix C_T^-1
+  Mat4 getInverseTranslationMatrix() const {
+    return getTranslationMat4(-position.x, -position.y, -position.z);
+  }
+
+  // Inverse camera rotation matrix C_R^-1
+  Mat4 getInverseRotationMatrix() const {
+    return getInverseRotation(rotationMatrix);
+  }
+
+  // Inverse camera transform matrix C_R^-1 • C_T^-1
+  Mat4 getInverseCameraTransformMatrix() const {
+    return getInverseRotationMatrix() * getInverseTranslationMatrix();
   }
 
   // returns the (x, y) coordinates on the canvas after projection to
