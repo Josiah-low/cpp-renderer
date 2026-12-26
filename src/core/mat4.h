@@ -114,7 +114,7 @@ inline Mat4 getInverseRotation(const Mat3 &mat) {
   Mat4 result;
   for (int i = 0; i < 4; i++) {
     for (int j = 0; j < 4; j++) {
-      if (i < 3 || j < 3) {
+      if (i < 3 && j < 3) {
         result.m[i][j] = mat.m[j][i];
       } else if (i == 3 && j == 3) {
         result.m[i][j] = 1;
