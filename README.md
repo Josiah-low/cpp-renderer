@@ -74,6 +74,9 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 | :---: | :---: |  :---: |
 ![cubeProjection](docs/images/rasterizer/cubeProjection.png) | ![cubeProjection2](docs/images/rasterizer/cubeProjection2.png) | ![cubeProjection3](docs/images/rasterizer/cubeProjection3.png)
 
+*Scene with instances and instance transforms.*
+![sceneWithInstances](docs/images/rasterizer/sceneWithInstances.png)
+
 ## Build and Run
 
 **Requirements**
@@ -225,9 +228,13 @@ Since vertices hold only a position, a shared corner can't have a different colo
 
 Each `Instance` transforms its `mesh`'s vertices by scaling first, then rotating, then translating, which is the order the book uses. Scaling first ensures the stretch happens along the mesh's own axes. Applying it after a rotation would stretch along the world axes and shear the shape. Translation comes last so the rotation happens while the object is still centered on its own origin, so it pivots in place instead of orbiting the world origin.
 
-### Instance transforms: `Vec3` for scale and translation, `Mat3` for rotation
+### Vertex coordinates are converted to homogeneous coordinates before transformation to canvas coordinates at draw time
 
-Each vertex `v` is transformed as `R * (s ⊙ v) + t`, where `s` is a per-axis scale vector (`⊙` is channel-wise multiplication), `R` is a rotation matrix and `t` is a translation vector. Since a scale along the axes only multiplies each coordinate by a factor, a `Vec3` stores exactly that, and avoids a full 3×3 matrix multiplication (9 multiplications) per vertex, using only 3. Translation is a vector addition, as this project doesn't use homogeneous coordinates. Rotation is the one transform that needs a matrix, because it mixes the three axes. The trade-off is that a `Vec3` can only describe scaling along the mesh's own axes, with no shearing.
+Following the book, each vertex's position is converted to homogeneous coordinates when it needs to be rendered at draw time. This allows for the transformation matrices (`ModelMatrix`, `ProjectionMatrix`, and `CameraMatrix`) to be represented by 4x4 matrices, so they can easily be chain-multiplied to the vertex's position vector to obtain its final canvas position.
+
+### Instance holds a `std::shared_ptr<const Mesh>`
+
+Many instances can share one mesh, so the vertex and triangle data is stored once on the heap instead of once per instance. The pointer is to const so an instance can't modify shared data and change every other instance. I chose a `std::shared_ptr<const Mesh>` instead of a raw pointer to the `Mesh`, so that a `Mesh` stays alive as long as any instance uses it, without the scene having to manually manage `Mesh` lifetimes.
 
 ## Performance
 **Work in progress**
@@ -250,6 +257,8 @@ Each vertex `v` is transformed as `R * (s ⊙ v) + t`, where `s` is a per-axis s
 - [X] Implement perspective projection
 - [X] Draw 3D triangles
 - [X] Create 3D scenes
+- [X] Mesh instancing
+- [ ] Camera transforms
 - [ ] Clipping
 - [ ] Hidden surface removal 
 - [ ] Flat shading

@@ -1,8 +1,10 @@
 #include "core/camera.h"
 #include "core/canvas.h"
 #include "core/color.h"
+#include "core/mat4.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "core/vec4.h"
 #include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
@@ -243,16 +245,31 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   }
 }
 
-void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh) {
+void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
+                    const Instance &instance) {
   std::vector<Vec2> projected;
-  projected.reserve(mesh.vertices.size());
+  projected.reserve(instance.mesh->vertices.size());
 
-  // store list of vertices projected
-  for (const Vec3 &v : mesh.vertices) {
-    projected.push_back(camera.project(canvas, v));
+  // It•Ir•Is
+  Mat4 modelMatrix = instance.getModelMatrix();
+  // M•P•It•Ir•Is
+  Mat4 projectModelMatrix = projectionMatrix * modelMatrix;
+
+  // store list of transformed vertices projected (order of tranformation =
+  // scale, rotate, translate)
+  for (const Vec3 &v : instance.mesh->vertices) {
+    // make v homogeneous for manipulation. simply append w = 1.0f to v to make
+    // homogeneous
+    Vec4 vHomogeneous(v, 1.0f);
+
+    // M•P•It•Ir•Is•v
+    Vec4 vProjected = projectModelMatrix * vHomogeneous;
+
+    // (x, y, z, w) -toVec3()-> (x/w, y/w, z/w) -toVec2()-> (x/w, y/w)
+    projected.push_back(vProjected.toVec3().toVec2());
   }
 
-  for (const IndexedTri &t : mesh.tris) {
+  for (const IndexedTri &t : instance.mesh->tris) {
     Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
                                Vertex2D(projected.at(t.v1), t.color),
                                Vertex2D(projected.at(t.v2), t.color));
@@ -260,23 +277,12 @@ void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh) {
   }
 }
 
-void renderInstance(Canvas &canvas, const Camera &camera,
-                    const Instance &instance) {
-  std::vector<Vec2> projected;
-  projected.reserve(instance.mesh.vertices.size());
+void renderScene(Canvas &canvas, const Camera &camera,
+                 const std::vector<Instance> &instances) {
+  // M•P
+  Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
 
-  // store list of transformed vertices projected (order of tranformation =
-  // scale, rotate, translate)
-  for (const Vec3 &v : instance.mesh.vertices) {
-    Vec3 transformedV = instance.rotationMat * (instance.scalingVec * v) +
-                        instance.translationVec;
-    projected.push_back(camera.project(canvas, transformedV));
-  }
-
-  for (const IndexedTri &t : instance.mesh.tris) {
-    Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
-                               Vertex2D(projected.at(t.v1), t.color),
-                               Vertex2D(projected.at(t.v2), t.color));
-    drawWireframeTriangle(canvas, projectedTri, t.color);
+  for (const Instance &i : instances) {
+    renderInstance(canvas, projectionMatrix, i);
   }
 }

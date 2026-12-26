@@ -2,6 +2,7 @@
 
 #include "core/canvas.h"
 #include "core/mat3.h"
+#include "core/mat4.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
 
@@ -42,6 +43,26 @@ struct Camera {
   Vec2 viewportToCanvas(const Canvas &canvas, float x, float y) const {
     return Vec2(x * (canvas.w / this->viewportW),
                 y * (canvas.h / this->viewportH));
+  }
+
+  // perspective matrix P (world -> viewport)
+  Mat4 getPerspectiveMatrix() const {
+    return Mat4{1.0f, 0.0f, 0.0f, 0.0f,
+                0.0f, 1.0f, 0.0f, 0.0f,
+                0.0f, 0.0f, 1.0f, 0.0f, 
+                0.0f, 0.0f, 1.0f / this->viewportD, 0.0f};
+  }
+
+  // viewport to canvas matrix M (viewport -> canvas)
+  Mat4 getViewportToCanvasMatrix(const Canvas &canvas) const {
+    float xRatio = canvas.w / this->viewportW;
+    float yRatio = canvas.h / this->viewportH;
+    return getScalingMat4(xRatio, yRatio, 1.0f);
+  }
+
+  // Projection matrix M•P (world -> canvas)
+  Mat4 getProjectionMatrix(const Canvas &canvas) const {
+    return getViewportToCanvasMatrix(canvas) * getPerspectiveMatrix();
   }
 
   // returns the (x, y) coordinates on the canvas after projection to

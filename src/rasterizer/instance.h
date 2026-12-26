@@ -1,19 +1,29 @@
 #pragma once
 
-#include "core/mat3.h"
-#include "core/vec3.h"
+#include "core/mat4.h"
 #include "rasterizer/mesh.h"
+#include <memory>
+#include <utility>
 
 // small struct for mesh instances
 struct Instance {
-  const Mesh &mesh;
-  Vec3 scalingVec;
-  Mat3 rotationMat;
-  Vec3 translationVec;
+  std::shared_ptr<const Mesh> mesh;
+  // Is
+  Mat4 scalingMat4;
+  // Ir
+  Mat4 rotationMat4;
+  // It
+  Mat4 translationMat4;
 
-  Instance(const Mesh &mesh, const Vec3 &scalingVec = Vec3(1.0f, 1.0f, 1.0f),
-           const Mat3 &rotationMat = IDENTITY_MAT_3,
-           const Vec3 &translationVec = ORIGIN)
-      : mesh(mesh), scalingVec(scalingVec), rotationMat(rotationMat),
-        translationVec(translationVec) {}
+  Instance(std::shared_ptr<const Mesh> mesh,
+           const Mat4 &scalingMat4 = IDENTITY_MAT_4,
+           const Mat4 &rotationMat4 = IDENTITY_MAT_4,
+           const Mat4 &translationMat4 = IDENTITY_MAT_4)
+      : mesh(std::move(mesh)), scalingMat4(scalingMat4),
+        rotationMat4(rotationMat4), translationMat4(translationMat4) {}
+
+  // mesh to instance transform model matrix (mesh -> instance)
+  Mat4 getModelMatrix() const {
+    return this->translationMat4 * this->rotationMat4 * this->scalingMat4;
+  }
 };

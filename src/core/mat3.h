@@ -13,7 +13,8 @@ struct Mat3 {
                  float m12, float m20, float m21, float m22)
       : m{{m00, m01, m02}, {m10, m11, m12}, {m20, m21, m22}} {}
 
-  Mat3() { Mat3(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f); }
+  constexpr Mat3() 
+  : Mat3(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f) {}
 };
 
 inline const Mat3 IDENTITY_MAT_3{
