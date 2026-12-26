@@ -63,7 +63,5 @@ void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
 // draws a triangle with color interpolation using its vertex colors
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri);
 
-void drawWireframeMesh(Canvas &canvas, const Camera &camera, const Mesh &mesh);
-
 void renderInstance(Canvas &canvas, const Camera &camera,
                     const Instance &instance);
