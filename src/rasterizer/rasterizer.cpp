@@ -1,8 +1,10 @@
 #include "core/camera.h"
 #include "core/canvas.h"
 #include "core/color.h"
+#include "core/mat4.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "core/vec4.h"
 #include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/tri2D.h"
@@ -248,9 +250,11 @@ void renderInstance(Canvas &canvas, const Camera &camera,
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh.vertices.size());
 
+  Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
   for (const Vec3 &v : instance.mesh.vertices) {
+    Vec4 vHomogeneous(v, 1.0f);
     Vec3 transformedV = instance.rotationMat * (instance.scalingVec * v) +
                         instance.translationVec;
     projected.push_back(camera.project(canvas, transformedV));
