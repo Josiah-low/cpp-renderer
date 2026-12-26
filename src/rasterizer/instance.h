@@ -2,10 +2,12 @@
 
 #include "core/mat4.h"
 #include "rasterizer/mesh.h"
+#include <memory>
+#include <utility>
 
 // small struct for mesh instances
 struct Instance {
-  const Mesh &mesh;
+  std::shared_ptr<const Mesh> mesh;
   // Is
   Mat4 scalingMat4;
   // Ir
@@ -13,11 +15,12 @@ struct Instance {
   // It
   Mat4 translationMat4;
 
-  Instance(const Mesh &mesh, const Mat4 &scalingMat4 = IDENTITY_MAT_4,
+  Instance(std::shared_ptr<const Mesh> mesh,
+           const Mat4 &scalingMat4 = IDENTITY_MAT_4,
            const Mat4 &rotationMat4 = IDENTITY_MAT_4,
            const Mat4 &translationMat4 = IDENTITY_MAT_4)
-      : mesh(mesh), scalingMat4(scalingMat4), rotationMat4(rotationMat4),
-        translationMat4(translationMat4) {}
+      : mesh(std::move(mesh)), scalingMat4(scalingMat4),
+        rotationMat4(rotationMat4), translationMat4(translationMat4) {}
 
   // mesh to instance transform model matrix (mesh -> instance)
   Mat4 getModelMatrix() const {
