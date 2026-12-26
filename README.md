@@ -34,6 +34,10 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 - Solid-color triangle wireframes
 - Solid-color filled triangles
 - Interpolated-color shaded triangles (using vertex colors)
+- 3D mesh-to-canvas perspective projection and rendering
+- 3D scene representation with instances of shared mesh data
+- Independent transforms per instance
+- Camera transformas
 
 ## Gallery
 <div align="center">
@@ -74,8 +78,11 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 | :---: | :---: |  :---: |
 ![cubeProjection](docs/images/rasterizer/cubeProjection.png) | ![cubeProjection2](docs/images/rasterizer/cubeProjection2.png) | ![cubeProjection3](docs/images/rasterizer/cubeProjection3.png)
 
-*Scene with instances and instance transforms.*
-![sceneWithInstances](docs/images/rasterizer/sceneWithInstances.png)
+*Same scene rendered from different camera positions and rotations.*
+| 1 | 2 | 3 |
+| :---: | :---: | :---: |
+| ![1](docs/images/rasterizer/sceneWithInstances.png) | ![2](docs/images/rasterizer/sceneWithInstances2.png) | ![3](docs/images/rasterizer/sceneWithInstances3.png)
+
 
 ## Build and Run
 
@@ -258,7 +265,7 @@ Many instances can share one mesh, so the vertex and triangle data is stored onc
 - [X] Draw 3D triangles
 - [X] Create 3D scenes
 - [X] Mesh instancing
-- [ ] Camera transforms
+- [X] Camera transforms
 - [ ] Clipping
 - [ ] Hidden surface removal 
 - [ ] Flat shading

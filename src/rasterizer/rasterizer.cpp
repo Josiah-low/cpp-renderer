@@ -245,15 +245,15 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   }
 }
 
-void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
+void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
                     const Instance &instance) {
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh->vertices.size());
 
   // It•Ir•Is
   Mat4 modelMatrix = instance.getModelMatrix();
-  // M•P•It•Ir•Is
-  Mat4 projectModelMatrix = projectionMatrix * modelMatrix;
+  //  (M•P • C_R^-1 • C_T^-1) • It•Ir•Is
+  Mat4 finalTransformMatrix = sceneTransformMatrix * modelMatrix;
 
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
@@ -262,8 +262,8 @@ void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
     // homogeneous
     Vec4 vHomogeneous(v, 1.0f);
 
-    // M•P•It•Ir•Is•v
-    Vec4 vProjected = projectModelMatrix * vHomogeneous;
+    // M•P•C_R^-1C_T^-1•It•Ir•Is•v
+    Vec4 vProjected = finalTransformMatrix * vHomogeneous;
 
     // (x, y, z, w) -toVec3()-> (x/w, y/w, z/w) -toVec2()-> (x/w, y/w)
     projected.push_back(vProjected.toVec3().toVec2());
@@ -281,8 +281,12 @@ void renderScene(Canvas &canvas, const Camera &camera,
                  const std::vector<Instance> &instances) {
   // M•P
   Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
+  // C_R^-1 • C_T^-1
+  Mat4 inverseCameraTransformMatrix = camera.getInverseCameraTransformMatrix();
+  // scene transform matrix M•P • C_R^-1 • C_T^-1
+  Mat4 sceneTransformMatrix = projectionMatrix * inverseCameraTransformMatrix;
 
   for (const Instance &i : instances) {
-    renderInstance(canvas, projectionMatrix, i);
+    renderInstance(canvas, sceneTransformMatrix, i);
   }
 }
