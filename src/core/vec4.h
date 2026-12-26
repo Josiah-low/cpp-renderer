@@ -37,7 +37,7 @@ struct Vec4 {
 
   // read-only
   float operator[](int index) const {
-    assert(index >= 0 && index < 3);
+    assert(index >= 0 && index < 4);
     switch (index) {
     case 0:
       return this->x;
