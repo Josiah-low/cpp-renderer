@@ -5,6 +5,7 @@
 #include "core/mat4.h"
 #include "core/vec3.h"
 #include "rasterizer/instance.h"
+#include "rasterizer/rasterizerScene.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
 
@@ -67,4 +68,4 @@ void renderInstance(Canvas &canvas, const Mat4 &projectionMatrix,
                     const Instance &instance);
 
 void renderScene(Canvas &canvas, const Camera &camera,
-                 const std::vector<Instance> &instances);
+                 const RasterizerScene &rasterizerScene);
