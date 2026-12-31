@@ -4,7 +4,6 @@
 #include "core/mat4.h"
 #include "core/vec3.h"
 #include "rasterizer/mesh.h"
-#include <cstddef>
 #include <memory>
 #include <utility>
 #include <vector>

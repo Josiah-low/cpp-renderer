@@ -247,7 +247,11 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
 }
 
 void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
-                    const Instance &instance) {
+                    const Instance &instance,
+                    const std::vector<ClippingPlane> clippingPlanes) {
+  if (clipInstance(instance, clippingPlanes) == false) {
+    return;
+  }
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh->vertices.size());
 
@@ -287,7 +291,10 @@ void renderScene(Canvas &canvas, const Camera &camera,
   // scene transform matrix M•P • C_R^-1 • C_T^-1
   Mat4 sceneTransformMatrix = projectionMatrix * inverseCameraTransformMatrix;
 
+  // get clipping planes to pass to renderInstance()
+  std::vector<ClippingPlane> clippingPlanes = camera.getClippingPlanes();
+
   for (const Instance &i : rasterizerScene.instances) {
-    renderInstance(canvas, sceneTransformMatrix, i);
+    renderInstance(canvas, sceneTransformMatrix, i, clippingPlanes);
   }
 }

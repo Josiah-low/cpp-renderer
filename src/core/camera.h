@@ -106,7 +106,7 @@ struct Camera {
 
   // returns the clipping planes of the viewing frustum in order: near, left,
   // right, top, bottom
-  std::vector<ClippingPlane> getClippingPlanes() {
+  std::vector<ClippingPlane> getClippingPlanes() const {
     Vec3 nNormal = Vec3(0.0f, 0.0f, 1.0f);
 
     // helper Vec3s
