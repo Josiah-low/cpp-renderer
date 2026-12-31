@@ -7,6 +7,7 @@
 #include "core/vec3.h"
 
 #include <cassert>
+#include <vector>
 
 // default configuration
 constexpr float VIEWPORT_WIDTH = 1.0f;
@@ -14,6 +15,11 @@ constexpr float VIEWPORT_HEIGHT = 1.0f;
 // distance of viewport in front of camera
 constexpr float VIEWPORT_DISTANCE = 1.0f;
 constexpr Vec3 CAMERA_POSITION = ORIGIN;
+
+struct ClippingPlane {
+  Vec3 normal;
+  float d;
+};
 
 struct Camera {
   float viewportW;
@@ -96,5 +102,27 @@ struct Camera {
   // rotates camera about the vector (x, y, z) by degrees (pivot point = ORIGIN)
   void setRotation(float x, float y, float z, float degrees) {
     this->rotationMatrix = getRotationMat3(x, y, z, degrees);
+  }
+
+  // returns the clipping planes of the viewing frustum in order: near, left,
+  // right, top, bottom
+  std::vector<ClippingPlane> getClippingPlanes() {
+    Vec3 nNormal = Vec3(0.0f, 0.0f, 1.0f);
+
+    // helper Vec3s
+    Vec3 toViewport(0.0f, 0.0f, this->viewportD);
+    Vec3 toRight(this->viewportW / 2, 0.0f, 0.0f);
+    Vec3 toTop(0.0f, this->viewportH / 2, 0.0f);
+
+    Vec3 lNormal = cross(toViewport - toRight, -toTop).normalized();
+    Vec3 rNormal = cross(toViewport + toRight, toTop).normalized();
+    Vec3 tNormal = cross(toViewport + toTop, -toRight).normalized();
+    Vec3 bNormal = cross(toViewport - toTop, toRight).normalized();
+
+    return {{nNormal, this->viewportD},
+            {lNormal, 0.0f},
+            {rNormal, 0.0f},
+            {tNormal, 0.0f},
+            {bNormal, 0.0f}};
   }
 };
