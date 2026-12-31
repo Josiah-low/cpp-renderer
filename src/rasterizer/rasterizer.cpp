@@ -249,9 +249,12 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
 void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
                     const Instance &instance,
                     const std::vector<ClippingPlane> clippingPlanes) {
-  if (clipInstance(instance, clippingPlanes) == false) {
+  // clip instance first
+  if (clipInstance(instance, clippingPlanes, instance.getTranslationVec3(),
+                   instance.getMaxScaleFactor()) == false) {
     return;
   }
+
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh->vertices.size());
 
