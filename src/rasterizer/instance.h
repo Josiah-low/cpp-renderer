@@ -1,6 +1,8 @@
 #pragma once
 
+#include "core/camera.h"
 #include "core/mat4.h"
+#include "core/vec3.h"
 #include "rasterizer/mesh.h"
 #include <memory>
 #include <utility>
@@ -27,3 +29,10 @@ struct Instance {
     return this->translationMat4 * this->rotationMat4 * this->scalingMat4;
   }
 };
+
+inline float signedDistance(const ClippingPlane &plane, const Vec3 &vertex) {
+  return dot(plane.normal, vertex) + plane.d;
+}
+
+inline Instance clipInstanceAgainstPlane(const Instance &i,
+                                         const ClippingPlane &p) {}
