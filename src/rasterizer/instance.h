@@ -40,14 +40,10 @@ struct Instance {
   }
 };
 
-inline float signedDistance(const ClippingPlane &plane, const Vec3 &vertex) {
-  return dot(plane.normal, vertex) + plane.d;
-}
-
 inline bool clipInstanceAgainstPlane(const ClippingPlane &plane,
                                      const Vec3 &instanceBoundingSphereCentre,
                                      float instanceBoundingSphereRadius) {
-  float d = signedDistance(plane, instanceBoundingSphereCentre);
+  float d = plane.signedDistance(instanceBoundingSphereCentre);
   return !(d < -instanceBoundingSphereRadius);
 }
 

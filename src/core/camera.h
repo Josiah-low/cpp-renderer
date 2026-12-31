@@ -19,6 +19,10 @@ constexpr Vec3 CAMERA_POSITION = ORIGIN;
 struct ClippingPlane {
   Vec3 normal;
   float d;
+
+  float signedDistance(const Vec3 &vertex) const {
+    return dot(this->normal, vertex) + this->d;
+  }
 };
 
 struct Camera {

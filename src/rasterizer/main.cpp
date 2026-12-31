@@ -13,8 +13,8 @@ int main() {
   RasterizerScene rasterizerScene = buildDemoRasterizerScene();
   Canvas canvas(1024, 1024);
   Camera camera;
-  camera.setPosition(1, 0, 20);
-  camera.setRotation(0, 1, 0, 180);
+  // camera.setPosition(1, 0, 20);
+  camera.setRotation(0, 1, 0, 20);
 
   renderScene(canvas, camera, rasterizerScene);
 
