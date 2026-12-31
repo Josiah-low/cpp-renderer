@@ -247,19 +247,20 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
 }
 
 void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
-                    const Instance &instance,
-                    const std::vector<ClippingPlane> clippingPlanes) {
+                    const Mat4 &cameraMatrix, const Instance &instance,
+                    const std::vector<ClippingPlane> &clippingPlanes) {
+  // It•Ir•Is
+  Mat4 modelMatrix = instance.getModelMatrix();
+
   // clip instance first
-  if (clipInstance(instance, clippingPlanes, instance.getTranslationVec3(),
-                   instance.getMaxScaleFactor()) == false) {
+  if (clipInstance(instance, clippingPlanes, cameraMatrix * modelMatrix) ==
+      false) {
     return;
   }
 
   std::vector<Vec2> projected;
   projected.reserve(instance.mesh->vertices.size());
 
-  // It•Ir•Is
-  Mat4 modelMatrix = instance.getModelMatrix();
   //  (M•P • C_R^-1 • C_T^-1) • It•Ir•Is
   Mat4 finalTransformMatrix = sceneTransformMatrix * modelMatrix;
 
@@ -290,14 +291,15 @@ void renderScene(Canvas &canvas, const Camera &camera,
   // M•P
   Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
   // C_R^-1 • C_T^-1
-  Mat4 inverseCameraTransformMatrix = camera.getInverseCameraTransformMatrix();
+  Mat4 cameraMatrix = camera.getCameraMatrix();
   // scene transform matrix M•P • C_R^-1 • C_T^-1
-  Mat4 sceneTransformMatrix = projectionMatrix * inverseCameraTransformMatrix;
+  Mat4 sceneTransformMatrix = projectionMatrix * cameraMatrix;
 
   // get clipping planes to pass to renderInstance()
   std::vector<ClippingPlane> clippingPlanes = camera.getClippingPlanes();
 
   for (const Instance &i : rasterizerScene.instances) {
-    renderInstance(canvas, sceneTransformMatrix, i, clippingPlanes);
+    renderInstance(canvas, sceneTransformMatrix, cameraMatrix, i,
+                   clippingPlanes);
   }
 }

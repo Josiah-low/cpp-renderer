@@ -73,16 +73,17 @@ struct Camera {
 
   // Inverse camera translation matrix C_T^-1
   Mat4 getInverseTranslationMatrix() const {
-    return getTranslationMat4(-position.x, -position.y, -position.z);
+    return getTranslationMat4(-this->position.x, -this->position.y,
+                              -this->position.z);
   }
 
   // Inverse camera rotation matrix C_R^-1
   Mat4 getInverseRotationMatrix() const {
-    return getInverseRotation(rotationMatrix);
+    return getInverseRotation(this->rotationMatrix);
   }
 
   // Inverse camera transform matrix C_R^-1 • C_T^-1
-  Mat4 getInverseCameraTransformMatrix() const {
+  Mat4 getCameraMatrix() const {
     return getInverseRotationMatrix() * getInverseTranslationMatrix();
   }
 
