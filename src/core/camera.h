@@ -119,7 +119,7 @@ struct Camera {
     Vec3 tNormal = cross(toViewport + toTop, -toRight).normalized();
     Vec3 bNormal = cross(toViewport - toTop, toRight).normalized();
 
-    return {{nNormal, this->viewportD},
+    return {{nNormal, -this->viewportD},
             {lNormal, 0.0f},
             {rNormal, 0.0f},
             {tNormal, 0.0f},
