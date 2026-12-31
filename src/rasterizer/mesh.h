@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/vec3.h"
+#include <algorithm>
 #include <cassert>
 #include <vector>
 
@@ -26,7 +27,8 @@ struct Mesh {
   BoundingSphere boundingSphere;
 
   Mesh(const std::vector<Vec3> &vertices, const std::vector<IndexedTri> &tris)
-      : vertices(vertices), tris(tris), boundingSphere(computeBoundingSphere(vertices)) {}
+      : vertices(vertices), tris(tris),
+        boundingSphere(computeBoundingSphere(vertices)) {}
 };
 
 // computes rough bounding sphere of a mesh
@@ -45,10 +47,7 @@ BoundingSphere computeBoundingSphere(const std::vector<Vec3> &vertices) {
   // and furthest vertex
   float radius = 0.0f;
   for (const Vec3 &v : vertices) {
-    float distFromCentroid = (v - centroid).length();
-    if (distFromCentroid > radius) {
-      radius = distFromCentroid;
-    }
+    radius = std::max(radius, (v - centroid).length());
   }
 
   return BoundingSphere{centroid, radius};
