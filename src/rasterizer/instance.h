@@ -44,14 +44,13 @@ struct Instance {
 
 inline std::optional<Instance>
 clipInstanceAgainstPlane(const ClippingPlane &plane, const Instance &instance,
-                         const std::vector<Vec3> &projectedVertices,
-                         const Mat4 &cameraModelMatrix,
+                         const std::vector<Vec3> &cameraSpaceVertices,
                          const Vec3 &instanceBoundingSphereCentre,
                          float instanceBoundingSphereRadius) {
   // test against sphere
   float d = plane.signedDistance(instanceBoundingSphereCentre);
   if (d >= 0 && d >= instanceBoundingSphereRadius) {
-    // sphere fully inside, return full instance
+    // sphere fully inside, return full instance (still in local space)
     return instance;
   } else if (d < 0 && d <= -instanceBoundingSphereRadius) {
     // sphere fully outside, return null
@@ -61,9 +60,9 @@ clipInstanceAgainstPlane(const ClippingPlane &plane, const Instance &instance,
     Mesh clippedMesh;
     for (const IndexedTri &t : instance.mesh->tris) {
       // test all 3 vertices
-      Vec3 v0 = projectedVertices.at(t.v0);
-      Vec3 v1 = projectedVertices.at(t.v1);
-      Vec3 v2 = projectedVertices.at(t.v2);
+      Vec3 v0 = cameraSpaceVertices.at(t.v0);
+      Vec3 v1 = cameraSpaceVertices.at(t.v1);
+      Vec3 v2 = cameraSpaceVertices.at(t.v2);
       float d0 = plane.signedDistance(v0);
       float d1 = plane.signedDistance(v1);
       float d2 = plane.signedDistance(v2);
@@ -148,24 +147,24 @@ clipInstanceAgainstPlane(const ClippingPlane &plane, const Instance &instance,
   }
 }
 
-inline bool clipInstance(const Instance &instance,
-                         const std::vector<ClippingPlane> &planes,
-                         const Mat4 &cameraModelMatrix) {
+inline std::optional<Instance>
+clipInstance(const Instance &instance, const std::vector<ClippingPlane> &planes,
+             const Mat4 &cameraModelMatrix) {
   const BoundingSphere &bs = instance.mesh->boundingSphere;
   Vec3 centre = (cameraModelMatrix * Vec4(bs.centre, 1.0f)).toVec3();
   float radius = instance.getMaxScaleFactor() * bs.radius;
 
   // compute vertices projected to camera space (C^-1R • C^-1T • It • Is •
   // Ir)
-  std::vector<Vec3> projected;
-  projected.reserve(instance.mesh->vertices.size());
+  std::vector<Vec3> cameraSpaceVertices;
+  cameraSpaceVertices.reserve(instance.mesh->vertices.size());
   for (const Vec3 &v : instance.mesh->vertices) {
-    projected.push_back((cameraModelMatrix * Vec4(v, 1.0f)).toVec3());
+    cameraSpaceVertices.push_back((cameraModelMatrix * Vec4(v, 1.0f)).toVec3());
   }
 
   for (const ClippingPlane &plane : planes) {
-    if (clipInstanceAgainstPlane(plane, instance, projected, cameraModelMatrix,
-                                 centre, radius) == false) {
+    if (clipInstanceAgainstPlane(plane, instance, cameraSpaceVertices, centre,
+                                 radius) == false) {
       return false;
     }
   }
