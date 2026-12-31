@@ -23,6 +23,11 @@ struct ClippingPlane {
   float signedDistance(const Vec3 &vertex) const {
     return dot(this->normal, vertex) + this->d;
   }
+
+  Vec3 solveLineIntersection(const Vec3 &a, const Vec3 &b) const {
+    float t = (-this->d - dot(a, this->normal)) / dot((b - a), this->normal);
+    return a + t * (b - a);
+  }
 };
 
 struct Camera {
