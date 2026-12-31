@@ -7,6 +7,7 @@
 #include "core/vec4.h"
 #include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
+#include "rasterizer/rasterizerScene.h"
 #include "rasterizer/tri2D.h"
 #include "rasterizer/vertex2D.h"
 
@@ -278,7 +279,7 @@ void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
 }
 
 void renderScene(Canvas &canvas, const Camera &camera,
-                 const std::vector<Instance> &instances) {
+                 const RasterizerScene &rasterizerScene) {
   // M•P
   Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
   // C_R^-1 • C_T^-1
@@ -286,7 +287,7 @@ void renderScene(Canvas &canvas, const Camera &camera,
   // scene transform matrix M•P • C_R^-1 • C_T^-1
   Mat4 sceneTransformMatrix = projectionMatrix * inverseCameraTransformMatrix;
 
-  for (const Instance &i : instances) {
+  for (const Instance &i : rasterizerScene.instances) {
     renderInstance(canvas, sceneTransformMatrix, i);
   }
 }

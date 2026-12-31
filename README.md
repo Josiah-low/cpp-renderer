@@ -46,7 +46,6 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 
 </div>
 
-
 *Attenuation was added to make distance from point lights affect intensity. The scene below has 4 identical spheres in a row, with a single point light on the left. Notice how in the After photo, the leftmost sphere is the brightest. (This feature was not included in the book.)*
 | Before | After |
 | :---: | :---: |
