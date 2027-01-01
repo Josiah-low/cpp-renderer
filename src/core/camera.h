@@ -5,6 +5,7 @@
 #include "core/mat4.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "rasterizer/clipping.h"
 
 #include <cassert>
 #include <vector>
@@ -15,20 +16,6 @@ constexpr float VIEWPORT_HEIGHT = 1.0f;
 // distance of viewport in front of camera
 constexpr float VIEWPORT_DISTANCE = 1.0f;
 constexpr Vec3 CAMERA_POSITION = ORIGIN;
-
-struct ClippingPlane {
-  Vec3 normal;
-  float d;
-
-  float signedDistance(const Vec3 &vertex) const {
-    return dot(this->normal, vertex) + this->d;
-  }
-
-  Vec3 solveLineIntersection(const Vec3 &a, const Vec3 &b) const {
-    float t = (-this->d - dot(a, this->normal)) / dot((b - a), this->normal);
-    return a + t * (b - a);
-  }
-};
 
 struct Camera {
   float viewportW;
