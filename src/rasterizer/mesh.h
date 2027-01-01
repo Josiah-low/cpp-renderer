@@ -29,6 +29,8 @@ struct Mesh {
   Mesh(const std::vector<Vec3> &vertices, const std::vector<IndexedTri> &tris)
       : vertices(vertices), tris(tris),
         boundingSphere(computeBoundingSphere(vertices)) {}
+
+  Mesh() : boundingSphere({ORIGIN, 0.0f}) {}
 };
 
 // computes rough bounding sphere of a mesh

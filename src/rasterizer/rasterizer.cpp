@@ -13,6 +13,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -253,8 +254,10 @@ void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
   Mat4 modelMatrix = instance.getModelMatrix();
 
   // clip instance first
-  if (clipInstance(instance, clippingPlanes, cameraMatrix * modelMatrix) ==
-      false) {
+  std::optional<Instance> clippedInstance =
+      clipInstance(instance, clippingPlanes, cameraMatrix * modelMatrix);
+  if (clippedInstance == std::nullopt) {
+    // reject instance entirely
     return;
   }
 

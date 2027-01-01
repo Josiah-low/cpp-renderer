@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -30,6 +31,8 @@ struct Instance {
       : mesh(std::move(mesh)), scalingMat4(scalingMat4),
         rotationMat4(rotationMat4), translationMat4(translationMat4) {}
 
+  Instance() = default;
+
   // mesh to instance transform model matrix (mesh -> instance)
   Mat4 getModelMatrix() const {
     return this->translationMat4 * this->rotationMat4 * this->scalingMat4;
@@ -43,7 +46,8 @@ struct Instance {
 };
 
 inline std::optional<Instance>
-clipInstanceAgainstPlane(const ClippingPlane &plane, const Instance &instance,
+clipInstanceAgainstPlane(const ClippingPlane &plane,
+                         const std::optional<Instance> &instance,
                          const std::vector<Vec3> &cameraSpaceVertices,
                          const Vec3 &instanceBoundingSphereCentre,
                          float instanceBoundingSphereRadius) {
@@ -58,7 +62,7 @@ clipInstanceAgainstPlane(const ClippingPlane &plane, const Instance &instance,
   } else {
     // sphere partially inside and outside, test against each tri
     Mesh clippedMesh;
-    for (const IndexedTri &t : instance.mesh->tris) {
+    for (const IndexedTri &t : instance->mesh->tris) {
       // test all 3 vertices
       Vec3 v0 = cameraSpaceVertices.at(t.v0);
       Vec3 v1 = cameraSpaceVertices.at(t.v1);
@@ -154,19 +158,22 @@ clipInstance(const Instance &instance, const std::vector<ClippingPlane> &planes,
   Vec3 centre = (cameraModelMatrix * Vec4(bs.centre, 1.0f)).toVec3();
   float radius = instance.getMaxScaleFactor() * bs.radius;
 
-  // compute vertices projected to camera space (C^-1R • C^-1T • It • Is •
-  // Ir)
-  std::vector<Vec3> cameraSpaceVertices;
-  cameraSpaceVertices.reserve(instance.mesh->vertices.size());
-  for (const Vec3 &v : instance.mesh->vertices) {
-    cameraSpaceVertices.push_back((cameraModelMatrix * Vec4(v, 1.0f)).toVec3());
-  }
+  std::optional<Instance> result = instance;
 
   for (const ClippingPlane &plane : planes) {
-    if (clipInstanceAgainstPlane(plane, instance, cameraSpaceVertices, centre,
-                                 radius) == false) {
-      return false;
+    // compute vertices projected to camera space (C^-1R • C^-1T • It • Is •
+    // Ir)
+    std::vector<Vec3> cameraSpaceVertices;
+    cameraSpaceVertices.reserve(result->mesh->vertices.size());
+    for (const Vec3 &v : result->mesh->vertices) {
+      cameraSpaceVertices.push_back(
+          (cameraModelMatrix * Vec4(v, 1.0f)).toVec3());
+    }
+    result = clipInstanceAgainstPlane(plane, result, cameraSpaceVertices,
+                                      centre, radius);
+    if (result == std::nullopt) {
+      return std::nullopt;
     }
   }
-  return true;
+  return result;
 }
