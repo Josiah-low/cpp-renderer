@@ -1,16 +1,11 @@
 #pragma once
 
-#include "core/canvas.h"
 #include "core/mat4.h"
 #include "core/vec3.h"
 #include "rasterizer/instance.h"
-#include "rasterizer/rasterizerScene.h"
-#include "rasterizer/tri2D.h"
-#include "rasterizer/vertex2D.h"
-
+#include "rasterizer/mesh.h"
+#include <optional>
 #include <vector>
-
-inline constexpr int NUM_OF_CLIPPING_PLANES = 5;
 
 // info about BS in relation to a clipping plane
 enum BSCPInfo {
@@ -35,3 +30,19 @@ struct ClippingPlane {
     return a + t * (b - a);
   }
 };
+
+struct CameraSpaceGeometry {
+  std::vector<Vec3> vertices;
+  std::vector<IndexedTri> tris;
+};
+
+BSCPInfo sphereIsWithinClippingPlane(const ClippingPlane &plane,
+                                     const Vec3 &centre, float radius);
+
+CameraSpaceGeometry
+clipInstanceAgainstPlane(const ClippingPlane &plane,
+                         const CameraSpaceGeometry &cameraSpaceGeometry);
+
+std::optional<CameraSpaceGeometry>
+clipInstance(const Instance &instance, const std::vector<ClippingPlane> &planes,
+             const Mat4 &cameraModelMatrix);

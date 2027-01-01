@@ -62,8 +62,8 @@ struct Camera {
     return getScalingMat4(xRatio, yRatio, 1.0f);
   }
 
-  // Projection matrix M•P (world -> canvas)
-  Mat4 getProjectionMatrix(const Canvas &canvas) const {
+  // Canvas matrix M•P (camera space -> canvas space)
+  Mat4 getCanvasMatrix(const Canvas &canvas) const {
     return getViewportToCanvasMatrix(canvas) * getPerspectiveMatrix();
   }
 
@@ -78,7 +78,7 @@ struct Camera {
     return getInverseRotation(this->rotationMatrix);
   }
 
-  // Inverse camera transform matrix C_R^-1 • C_T^-1
+  // Inverse camera transform matrix C_R^-1 • C_T^-1 (world space -> camera space)
   Mat4 getCameraMatrix() const {
     return getInverseRotationMatrix() * getInverseTranslationMatrix();
   }

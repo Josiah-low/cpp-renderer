@@ -27,7 +27,7 @@ struct Instance {
 
   Instance() = default;
 
-  // mesh to instance transform model matrix (mesh -> instance)
+  // mesh to instance transform model matrix (local space -> world space)
   Mat4 getModelMatrix() const {
     return this->translationMat4 * this->rotationMat4 * this->scalingMat4;
   }
