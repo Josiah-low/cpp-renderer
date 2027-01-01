@@ -146,21 +146,35 @@ clipInstance(const Instance &instance, const std::vector<ClippingPlane> &planes,
   float radius = instance.getMaxScaleFactor() * bs.radius;
 
   // test against all planes at the bs level first
-  // count number of planes the bs is fully inside/outside of
-  int numPlanesFullyInside = 0;;
+  // collect only the clipping planes which the BS intersects
+  int numPlanesFullyInside = 0;
   int numPlanesFullyOutside = 0;
+  std::vector<ClippingPlane> intersectingPlanes;
   for (const ClippingPlane &plane : planes) {
     BSCPInfo BSCPstatus = sphereIsWithinClippingPlane(plane, centre, radius);
     if (BSCPstatus == INSIDE) {
-        numPlanesFullyInside++;
-    };
+      numPlanesFullyInside++;
+    }
     if (BSCPstatus == OUTSIDE) {
-        numPlanesFullyOutside++;
+      numPlanesFullyOutside++;
+    }
+    if (BSCPstatus == PARTIAL) {
+      intersectingPlanes.push_back(plane);
     }
   }
+  // BS is fully inside frustum
+  if (numPlanesFullyInside == NUM_OF_CLIPPING_PLANES) {
+    return instance;
+  }
+  // BS is fully outside frustum
+  if (numPlanesFullyOutside == NUM_OF_CLIPPING_PLANES) {
+    return std::nullopt;
+  }
+
   std::optional<Instance> result = instance;
 
-  for (const ClippingPlane &plane : planes) {
+  // test against all intersecting planes at the tri level
+  for (const ClippingPlane &plane : intersectingPlanes) {
     // compute vertices projected to camera space (C^-1R • C^-1T • It • Is •
     // Ir)
     std::vector<Vec3> cameraSpaceVertices;

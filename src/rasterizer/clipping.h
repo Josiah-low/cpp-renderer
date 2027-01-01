@@ -10,6 +10,8 @@
 
 #include <vector>
 
+inline constexpr int NUM_OF_CLIPPING_PLANES = 5;
+
 // info about BS in relation to a clipping plane
 enum BSCPInfo {
   // means BS fully inside clipping plane
