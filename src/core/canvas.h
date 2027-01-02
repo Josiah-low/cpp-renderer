@@ -12,7 +12,13 @@ struct Canvas {
   int h;
   int minX, maxX;
   int minY, maxY;
+
+  // stores color to be rendered for each pixel
   std::vector<Color> pixels;
+
+  // stores 1/z value of point closest to viewport plane for each
+  // pixel. All initialised to 0 (z = inf at first, and 1/inf = 0)
+  std::vector<float> depthBuffer;
 
   Canvas(int w, int h) {
     this->w = w;
@@ -27,8 +33,12 @@ struct Canvas {
 
     Color white(255, 255, 255);
 
+    pixels.reserve(numPixels);
+    depthBuffer.reserve(numPixels);
+
     for (int i = 0; i < numPixels; i++) {
       pixels.push_back(white);
+      depthBuffer.push_back(0.0f);
     }
   }
 
@@ -50,5 +60,4 @@ struct Canvas {
       out << p.r << ' ' << p.g << ' ' << p.b << '\n';
     }
   }
-
 };
