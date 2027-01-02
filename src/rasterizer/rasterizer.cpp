@@ -5,6 +5,7 @@
 #include "core/vec2.h"
 #include "core/vec3.h"
 #include "core/vec4.h"
+#include "rasterizer/clipping.h"
 #include "rasterizer/instance.h"
 #include "rasterizer/mesh.h"
 #include "rasterizer/rasterizerScene.h"
@@ -13,6 +14,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -246,31 +248,38 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   }
 }
 
-void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
-                    const Instance &instance) {
-  std::vector<Vec2> projected;
-  projected.reserve(instance.mesh->vertices.size());
-
+void renderInstance(Canvas &canvas, const Mat4 &canvasMatrix,
+                    const Mat4 &cameraMatrix, const Instance &instance,
+                    const std::vector<ClippingPlane> &clippingPlanes) {
   // It•Ir•Is
   Mat4 modelMatrix = instance.getModelMatrix();
-  //  (M•P • C_R^-1 • C_T^-1) • It•Ir•Is
-  Mat4 finalTransformMatrix = sceneTransformMatrix * modelMatrix;
+  // (C_R^-1 • C_T^-1) • It•Ir•Is
+  Mat4 cameraModelMatrix = cameraMatrix * modelMatrix;
+
+  // clip instance first. Returns std::nullopt if completely outside frustum.
+  // Returns a clipped CameraSpaceGeometry (ALR IN CAMERA SPACE!) otherwise.
+  std::optional<CameraSpaceGeometry> clippedInstance =
+      clipInstance(instance, clippingPlanes, cameraModelMatrix);
+  if (clippedInstance == std::nullopt) {
+    // instance is completely outside frustum, reject instance entirely
+    return;
+  }
+
+  std::vector<Vec2> projected;
+  projected.reserve(clippedInstance->vertices.size());
 
   // store list of transformed vertices projected (order of tranformation =
   // scale, rotate, translate)
-  for (const Vec3 &v : instance.mesh->vertices) {
-    // make v homogeneous for manipulation. simply append w = 1.0f to v to make
-    // homogeneous
-    Vec4 vHomogeneous(v, 1.0f);
+  for (const Vec3 &v : clippedInstance->vertices) {
+    // v is already in camera space, i.e. premultiplied by
+    // C_R^-1C_T^-1•It•Ir•Is. project to canvas, simply premultiply by M•P
+    Vec4 vProjected = canvasMatrix * Vec4(v, 1.0f);
 
-    // M•P•C_R^-1C_T^-1•It•Ir•Is•v
-    Vec4 vProjected = finalTransformMatrix * vHomogeneous;
-
-    // (x, y, z, w) -toVec3()-> (x/w, y/w, z/w) -toVec2()-> (x/w, y/w)
+    // (x, y, z, w).toVec3().toVec2() -> (x/w, y/w, z/w).toVec2() -> (x/w, y/w)
     projected.push_back(vProjected.toVec3().toVec2());
   }
 
-  for (const IndexedTri &t : instance.mesh->tris) {
+  for (const IndexedTri &t : clippedInstance->tris) {
     Tri2D projectedTri = Tri2D(Vertex2D(projected.at(t.v0), t.color),
                                Vertex2D(projected.at(t.v1), t.color),
                                Vertex2D(projected.at(t.v2), t.color));
@@ -281,13 +290,14 @@ void renderInstance(Canvas &canvas, const Mat4 &sceneTransformMatrix,
 void renderScene(Canvas &canvas, const Camera &camera,
                  const RasterizerScene &rasterizerScene) {
   // M•P
-  Mat4 projectionMatrix = camera.getProjectionMatrix(canvas);
+  Mat4 canvasMatrix = camera.getCanvasMatrix(canvas);
   // C_R^-1 • C_T^-1
-  Mat4 inverseCameraTransformMatrix = camera.getInverseCameraTransformMatrix();
-  // scene transform matrix M•P • C_R^-1 • C_T^-1
-  Mat4 sceneTransformMatrix = projectionMatrix * inverseCameraTransformMatrix;
+  Mat4 cameraMatrix = camera.getCameraMatrix();
+
+  // get clipping planes to pass to renderInstance()
+  std::vector<ClippingPlane> clippingPlanes = camera.getClippingPlanes();
 
   for (const Instance &i : rasterizerScene.instances) {
-    renderInstance(canvas, sceneTransformMatrix, i);
+    renderInstance(canvas, canvasMatrix, cameraMatrix, i, clippingPlanes);
   }
 }

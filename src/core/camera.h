@@ -5,8 +5,10 @@
 #include "core/mat4.h"
 #include "core/vec2.h"
 #include "core/vec3.h"
+#include "rasterizer/clipping.h"
 
 #include <cassert>
+#include <vector>
 
 // default configuration
 constexpr float VIEWPORT_WIDTH = 1.0f;
@@ -60,23 +62,24 @@ struct Camera {
     return getScalingMat4(xRatio, yRatio, 1.0f);
   }
 
-  // Projection matrix M•P (world -> canvas)
-  Mat4 getProjectionMatrix(const Canvas &canvas) const {
+  // Canvas matrix M•P (camera space -> canvas space)
+  Mat4 getCanvasMatrix(const Canvas &canvas) const {
     return getViewportToCanvasMatrix(canvas) * getPerspectiveMatrix();
   }
 
   // Inverse camera translation matrix C_T^-1
   Mat4 getInverseTranslationMatrix() const {
-    return getTranslationMat4(-position.x, -position.y, -position.z);
+    return getTranslationMat4(-this->position.x, -this->position.y,
+                              -this->position.z);
   }
 
   // Inverse camera rotation matrix C_R^-1
   Mat4 getInverseRotationMatrix() const {
-    return getInverseRotation(rotationMatrix);
+    return getInverseRotation(this->rotationMatrix);
   }
 
-  // Inverse camera transform matrix C_R^-1 • C_T^-1
-  Mat4 getInverseCameraTransformMatrix() const {
+  // Inverse camera transform matrix C_R^-1 • C_T^-1 (world space -> camera space)
+  Mat4 getCameraMatrix() const {
     return getInverseRotationMatrix() * getInverseTranslationMatrix();
   }
 
@@ -96,5 +99,27 @@ struct Camera {
   // rotates camera about the vector (x, y, z) by degrees (pivot point = ORIGIN)
   void setRotation(float x, float y, float z, float degrees) {
     this->rotationMatrix = getRotationMat3(x, y, z, degrees);
+  }
+
+  // returns the clipping planes of the viewing frustum in order: near, left,
+  // right, top, bottom
+  std::vector<ClippingPlane> getClippingPlanes() const {
+    Vec3 nNormal = Vec3(0.0f, 0.0f, 1.0f);
+
+    // helper Vec3s
+    Vec3 toViewport(0.0f, 0.0f, this->viewportD);
+    Vec3 toRight(this->viewportW / 2, 0.0f, 0.0f);
+    Vec3 toTop(0.0f, this->viewportH / 2, 0.0f);
+
+    Vec3 lNormal = cross(toViewport - toRight, -toTop).normalized();
+    Vec3 rNormal = cross(toViewport + toRight, toTop).normalized();
+    Vec3 tNormal = cross(toViewport + toTop, -toRight).normalized();
+    Vec3 bNormal = cross(toViewport - toTop, toRight).normalized();
+
+    return {{nNormal, -this->viewportD},
+            {lNormal, 0.0f},
+            {rNormal, 0.0f},
+            {tNormal, 0.0f},
+            {bNormal, 0.0f}};
   }
 };

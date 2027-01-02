@@ -15,6 +15,7 @@ target_compile_options(raytracer PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(rasterizer 
     src/rasterizer/main.cpp
     src/rasterizer/rasterizer.cpp
+    src/rasterizer/clipping.cpp
 )
 target_include_directories(rasterizer PRIVATE src)
 target_compile_options(rasterizer PRIVATE -Wall -Wextra -Wpedantic)

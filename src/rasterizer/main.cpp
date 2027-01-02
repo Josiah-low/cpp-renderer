@@ -10,11 +10,11 @@
 int main() {
   std::cout << "Running rasterizer" << std::endl;
 
-  RasterizerScene rasterizerScene = buildDemoRasterizerScene();
+  RasterizerScene rasterizerScene = buildNearClippingScene();
   Canvas canvas(1024, 1024);
   Camera camera;
-  camera.setPosition(10, 2, 10);
-  camera.setRotation(0, 0.966f, 0.259f, 90);
+  camera.setPosition(-0.78f, 0.78f, 0.42f);
+  camera.setRotation(1, 1, 0, 54.7f);
 
   renderScene(canvas, camera, rasterizerScene);
 

@@ -36,8 +36,9 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 - Interpolated-color shaded triangles (using vertex colors)
 - 3D mesh-to-canvas perspective projection and rendering
 - 3D scene representation with instances of shared mesh data
-- Independent transforms per instance
+- Instance transforms
 - Camera transformas
+- Clipping against viewing frustum
 
 ## Gallery
 <div align="center">
@@ -82,7 +83,10 @@ Made with guidance from *Computer Graphics from Scratch* by Gabriel Gambetta.
 | :---: | :---: | :---: |
 | ![1](docs/images/rasterizer/sceneWithInstances.png) | ![2](docs/images/rasterizer/sceneWithInstances2.png) | ![3](docs/images/rasterizer/sceneWithInstances3.png)
 
-
+*Scene clipping.*
+| Edge clipping | Near clipping |
+| :---: | :---: |
+| ![edgeClipping](docs/images/rasterizer/edgeClipping.png) | ![2](docs/images/rasterizer/nearClipping.png) |
 ## Build and Run
 
 **Requirements**
@@ -125,35 +129,38 @@ The debug build keeps `assert`s enabled, along with AddressSanitizer and UBSan. 
 
 ```
 .
-├── CMakeLists.txt            build configuration
-├── CMakePresets.json         debug and release presets
-├── run.sh                    configures, builds and runs the raytracer
-├── docs/images/              renders used for this README
+├── CMakeLists.txt             build configuration
+├── CMakePresets.json          debug and release presets
+├── run.sh                     configures, builds and runs a renderer
+├── docs/images/               renders used for this README
 └── src/
-    ├── core/                 shared maths and image code
-    |   ├── camera.h          viewport and canvas-to-viewport (and vice versa) conversion
-    │   ├── canvas.h          pixel buffer, putPixel, PPM output
-    |   ├── color.h           0-255 color type and operations
-    │   ├── mat3.h            3x3 matrix and operations
-    |   ├── vec2.h            2D vector and operations
-    │   └── vec3.h            3D vector and operations
-    ├── rasterizer/ 
-    │   ├── instance.h        mesh instances with stored transformations
-    │   ├── main.cpp          builds the scene and calls drawing functions
-    │   ├── mesh.cpp          triangle mesh represented by vertex list and indexed triangle list
-    │   ├── rasterizer.cpp    functions for rasterizing objects: lines, triangle wireframes, filled triangles, shaded triangles
-    │   ├── rasterizer.h      declarations for rasterizing functions
-    |   ├── rasterizerScene.h meshes, instances, background 
-    │   ├── tri2D.h           2D triangle with 2D vertices
-    │   ├── vertex2D.h        2D vertices with position (x,y) and color
+    ├── core/                  shared math and image code
+    │   ├── camera.h           camera position and rotation, viewport, projection, clipping planes
+    │   ├── canvas.h           pixel buffer, putPixel, PPM output
+    │   ├── color.h            0-255 color type and operations
+    │   ├── mat3.h             3x3 matrices and rotation
+    │   ├── mat4.h             4x4 transformation matrices
+    │   ├── vec2.h             2D vector and operations
+    │   ├── vec3.h             3D vector and operations
+    │   └── vec4.h             homogeneous coordinates
+    ├── rasterizer/
+    │   ├── main.cpp           builds the scene, renders and saves the image
+    │   ├── rasterizer.h       declarations for drawing and rendering functions
+    │   ├── rasterizer.cpp     interpolation, lines, triangles, instance and scene rendering
+    │   ├── clipping.h         clipping planes and camera-space geometry types
+    │   ├── clipping.cpp       bounding sphere tests and triangle clipping
+    │   ├── rasterizerScene.h  demo meshes and instances
+    │   ├── instance.h         shared mesh plus scale, rotation and translation
+    │   ├── mesh.h             vertices, indexed triangles and bounding sphere
+    │   ├── tri2D.h            triangle made of three 2D vertices
+    │   └── vertex2D.h         2D position and color
     └── raytracer/
-        ├── main.cpp          builds the scene and loops over pixels
-        ├── raytracer.h       declarations for tracing a ray
-        ├── raytracer.cpp     functions for tracing a ray: intersection, lighting, shadows, reflections
-        ├── scene.h           spheres, lights, ambient light, background
-        ├── sphere.h          sphere geometry and material properties
-        └── light.h           point and directional lights with color property and 
-                              function for computing light's color contribution to a specified point
+        ├── main.cpp           builds the scene and loops over pixels
+        ├── raytracer.h        declarations for ray tracing
+        ├── raytracer.cpp      intersection, lighting, shadows, reflections
+        ├── scene.h            spheres, lights, ambient light, background
+        ├── sphere.h           sphere geometry and material properties
+        └── light.h            point and directional lights and their color contribution
 ```
 ## Design Decisions
 
@@ -242,6 +249,22 @@ Following the book, each vertex's position is converted to homogeneous coordinat
 
 Many instances can share one mesh, so the vertex and triangle data is stored once on the heap instead of once per instance. The pointer is to const so an instance can't modify shared data and change every other instance. I chose a `std::shared_ptr<const Mesh>` instead of a raw pointer to the `Mesh`, so that a `Mesh` stays alive as long as any instance uses it, without the scene having to manually manage `Mesh` lifetimes.
 
+### Clipping returns `CameraSpaceGeometry` instead of an `Instance`
+
+An `Instance` refers to a mesh in local space, along with the transforms that place it in world space. Clipping happens in camera space, so returning the result as an `Instance` would either break that assumption or require transforming the clipped vertices back to local space. Returning a separate `CameraSpaceGeometry` type avoids both downsides.
+
+### All bounding sphere tests run before any triangle clipping
+
+The book tests the bounding sphere and clips triangles one plane at a time. Here the sphere is first tested against all five planes. If it is fully outside any one of them, the instance must be outside the viewing frustum and is hence rejected before its vertices are transformed or any triangle is clipped. Otherwise, triangles are clipped only against the planes the sphere intersects.
+
+### `BoundingSphere` belongs to `Mesh` instead of `Instance`
+
+Each `Mesh` computes its bounding sphere once, on construction, and all instances sharing that mesh reuse it. At clipping time, the centre is transformed into camera space by the same matrix as the vertices, and the radius is multiplied by its instance's largest absolute scale factor. This avoids per-instance bounding sphere recomputation, which is a linear-time operation with respect to the instance's number of vertices. 
+
+### Clipping planes are obtained from the camera's viewport
+
+The book's clipping planes assume a 90° FOV to keep the math simple. Here, `Camera::getClippingPlanes()` computes the side plane normals using cross products of vectors from the camera to the viewport's edges. The planes therefore follow the viewport's width, height and distance, and stay correct whenever the FOV changes.
+
 ## Performance
 **Work in progress**
 
@@ -265,7 +288,7 @@ Many instances can share one mesh, so the vertex and triangle data is stored onc
 - [X] Create 3D scenes
 - [X] Mesh instancing
 - [X] Camera transforms
-- [ ] Clipping
+- [X] Clipping
 - [ ] Hidden surface removal 
 - [ ] Flat shading
 - [ ] Gouraud shading
