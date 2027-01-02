@@ -114,3 +114,47 @@ inline RasterizerScene buildDemoRasterizerScene() {
 
   return RasterizerScene(instances);
 }
+
+inline RasterizerScene buildEdgeClippingScene() {
+  // reuse demo meshes
+  const RasterizerScene demo = buildDemoRasterizerScene();
+  const auto cube = demo.instances.at(0).mesh;
+  const auto pyramid = demo.instances.at(1).mesh;
+  const auto icosphere = demo.instances.at(6).mesh;
+
+  std::vector<Instance> instances;
+  // left
+  instances.emplace_back(cube, getScalingMat4(1.5f, 1.5f, 1.5f),
+                         getRotationMat4(0, 1, 0, 30),
+                         getTranslationMat4(-5, 0, 10));
+  // right
+  instances.emplace_back(pyramid, getScalingMat4(1.8f, 1.8f, 1.8f),
+                         getRotationMat4(0, 1, 0, 25),
+                         getTranslationMat4(5, 0, 10));
+  // top
+  instances.emplace_back(icosphere, getScalingMat4(1.8f, 1.8f, 1.8f),
+                         getRotationMat4(0, 0, 1, 10),
+                         getTranslationMat4(0, 5, 10));
+  // bottom
+  instances.emplace_back(cube, getScalingMat4(1.5f, 1.5f, 1.5f),
+                         getRotationMat4(1, 1, 0, 35),
+                         getTranslationMat4(0, -5, 10));
+  // fully inside
+  instances.emplace_back(icosphere, getScalingMat4(1.2f, 1.2f, 1.2f),
+                         IDENTITY_MAT_4, getTranslationMat4(0, 0, 10));
+  // fully outside
+  instances.emplace_back(cube, IDENTITY_MAT_4, IDENTITY_MAT_4,
+                         getTranslationMat4(20, 0, 10));
+
+  return RasterizerScene(instances);
+}
+
+inline RasterizerScene buildNearClippingScene() {
+  const auto cube = buildDemoRasterizerScene().instances.at(0).mesh;
+
+  std::vector<Instance> instances;
+  instances.emplace_back(cube, getScalingMat4(0.3f, 0.3f, 0.3f), IDENTITY_MAT_4,
+                         getTranslationMat4(0, 0, 1.2f));
+
+  return RasterizerScene(instances);
+}
