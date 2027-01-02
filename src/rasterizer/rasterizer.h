@@ -66,8 +66,15 @@ void shadeTri(Canvas &canvas, const std::vector<float> &xLefts,
 void drawShadedTriangle(Canvas &canvas, const Tri2D &tri);
 
 void renderWireframeInstance(Canvas &canvas, const Mat4 &canvasMatrix,
+                             const Mat4 &cameraMatrix, const Instance &instance,
+                             const std::vector<ClippingPlane> &clippingPlanes);
+
+void renderWireframeScene(Canvas &canvas, const Camera &camera,
+                          const RasterizerScene &rasterizerScene);
+
+void renderInstance(Canvas &canvas, const Mat4 &canvasMatrix,
                     const Mat4 &cameraMatrix, const Instance &instance,
                     const std::vector<ClippingPlane> &clippingPlanes);
 
-void renderWireframeScene(Canvas &canvas, const Camera &camera,
+void renderScene(Canvas &canvas, const Camera &camera,
                  const RasterizerScene &rasterizerScene);

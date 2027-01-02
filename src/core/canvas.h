@@ -17,7 +17,7 @@ struct Canvas {
   std::vector<Color> pixels;
 
   // stores 1/z value of point closest to viewport plane for each
-  // pixel. All initialised to 0 (z = inf at first, and 1/inf = 0)
+  // pixel. all initialised to 0 (z = inf at first, and 1/inf = 0)
   std::vector<float> depthBuffer;
 
   Canvas(int w, int h) {
