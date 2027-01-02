@@ -248,9 +248,9 @@ void drawShadedTriangle(Canvas &canvas, const Tri2D &tri) {
   }
 }
 
-void renderInstance(Canvas &canvas, const Mat4 &canvasMatrix,
-                    const Mat4 &cameraMatrix, const Instance &instance,
-                    const std::vector<ClippingPlane> &clippingPlanes) {
+void renderWireframeInstance(Canvas &canvas, const Mat4 &canvasMatrix,
+                             const Mat4 &cameraMatrix, const Instance &instance,
+                             const std::vector<ClippingPlane> &clippingPlanes) {
   // It•Ir•Is
   Mat4 modelMatrix = instance.getModelMatrix();
   // (C_R^-1 • C_T^-1) • It•Ir•Is
@@ -287,8 +287,8 @@ void renderInstance(Canvas &canvas, const Mat4 &canvasMatrix,
   }
 }
 
-void renderScene(Canvas &canvas, const Camera &camera,
-                 const RasterizerScene &rasterizerScene) {
+void renderWireframeScene(Canvas &canvas, const Camera &camera,
+                          const RasterizerScene &rasterizerScene) {
   // M•P
   Mat4 canvasMatrix = camera.getCanvasMatrix(canvas);
   // C_R^-1 • C_T^-1
@@ -298,6 +298,7 @@ void renderScene(Canvas &canvas, const Camera &camera,
   std::vector<ClippingPlane> clippingPlanes = camera.getClippingPlanes();
 
   for (const Instance &i : rasterizerScene.instances) {
-    renderInstance(canvas, canvasMatrix, cameraMatrix, i, clippingPlanes);
+    renderWireframeInstance(canvas, canvasMatrix, cameraMatrix, i,
+                            clippingPlanes);
   }
 }

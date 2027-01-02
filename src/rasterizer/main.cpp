@@ -16,7 +16,7 @@ int main() {
   camera.setPosition(-0.78f, 0.78f, 0.42f);
   camera.setRotation(1, 1, 0, 54.7f);
 
-  renderScene(canvas, camera, rasterizerScene);
+  renderWireframeScene(canvas, camera, rasterizerScene);
 
   canvas.save("testing.ppm");
 }
